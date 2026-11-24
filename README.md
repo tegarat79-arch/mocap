@@ -210,3 +210,57 @@ Armature/Hips ── (استخوان‌های بدن)
 
 انیمیشن شمشیر/غلاف در فضای جهانی نوشته و بعد به تبدیل محلی نسبت به والدشان
 تبدیل می‌شود، پس در موتور بدون constraint به دست و هیپ چسبیده می‌مانند.
+
+## ۲٫۶ پیش‌نمایش قابل‌پخش (GIF / ویدیو)
+
+هر ۲۳ کلیپ به‌صورت GIF و MP4 رندر شده است. زمان‌بندی هر GIF **دقیقاً** برابر
+کلیپ منبع است (کنترل‌شده با `tools/verify_gif.py`، که مستقیم بلوک‌های GIF را
+می‌خواند و تأخیر تک‌تک فریم‌ها را چک می‌کند).
+
+```bash
+PYTHONPATH=src .venv/bin/python -m mocap_katana.gfx.animate --out assets/media
+.venv/bin/python tools/verify_gif.py assets/media/gifs/*.gif
+```
+
+| خانواده | پیش‌نمایش |
+|---|---|
+| همهٔ کلیپ‌ها | `assets/media/all_clips.gif` |
+| گارد | `assets/media/guards.gif` |
+| دفlect | `assets/media/deflects.gif` |
+| بلاک | `assets/media/blocks.gif` |
+| حمله | `assets/media/attacks.gif` |
+| واکنش | `assets/media/reactions.gif` |
+| شمشیر (کشیدن/غلاف) | `assets/media/swordwork.gif` |
+| حرکت | `assets/media/locomotion.gif` |
+
+### دفlect — مهم‌ترین کلیپ برای حس Sekiro
+
+![deflect](assets/media/gifs/deflect_above.gif)
+
+### گارد چودان
+
+![chudan](assets/media/gifs/guard_chudan.gif)
+
+### کشیدن کاتانا از غلاف (battō)
+
+![draw](assets/media/gifs/draw_katana.gif)
+
+### راه‌رفتن با گارد (Sekiro-style)
+
+![walk](assets/media/gifs/walk_guarded.gif)
+
+فایل‌های تک‌کلیپی در `assets/media/gifs/` و `assets/media/mp4/` هستند و
+فهرست کامل در `assets/media/README.md` آمده است.
+
+## ۲٫۷ ویدیوهای مرجع شما
+
+۱۳ ویدیو در مخزن با Git LFS ذخیره شده‌اند. برای گرفتنشان:
+
+```bash
+.venv/bin/python tools/fetch_videos.py --list    # چه چیزی هست
+.venv/bin/python tools/fetch_videos.py --out videos
+```
+
+اسکریپت مستقیم با پروتکل LFS حرف می‌زند (chunked batch + signed URL) و
+sha256 هر فایل را قبل از ذخیره چک می‌کند، پس فایل ناقص هرگز جای ویدیو را
+نمی‌گیرد.

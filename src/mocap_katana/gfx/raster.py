@@ -93,28 +93,33 @@ class Raster:
         # focal length in pixels / depth == pixels per metre at that distance
         scale = (self.h * 0.5 * self._focal) / max(abs(zc), 1e-3)
         pr = max(1.0, r * scale)
-        n = segments
+        n = max(segments, 14)
         # orthonormal half-width / length unit vectors (draw in "line space")
         span = max(pr * 1.0, 1.5)
         axis = np.array([x1 - x0, y1 - y0])
         L = max(float(np.linalg.norm(axis)), 1e-3)
         axis /= L
         perp = np.array([-axis[1], axis[0]]) * span
+        # Draw OVERLAPPING stripes: the offset step between stripes is 2*span/(n-1),
+        # so the stroke must be at least that wide or the tube shows gaps (the
+        # classic "striped limb" artefact at small render sizes).
+        step = 2.0 * span / max(n - 1, 1)
+        thick = max(2, int(round(step * 1.9)))
         for k in range(n):
             th = (k / max(n - 1, 1)) * 2.0 - 1.0          # -1 .. 1 across the tube
-            shade = 0.25 + 0.75 * max(0.0, math.cos(th * 1.15 - 0.55))
-            # palette is RGB everywhere; cv2 wants BGR
+            # lambert-ish wrap: bright crest slightly off-centre, dark rim
+            shade = 0.30 + 0.70 * max(0.0, math.cos(th * 1.25 - 0.45)) ** 0.85
             b, g, r = [int(np.clip(c * shade * 255, 0, 255)) for c in color[::-1]]
             off = perp * th
             cv2.line(self._canvas(),
                      (int(round(x0 + off[0])), int(round(y0 + off[1]))),
                      (int(round(x1 + off[0])), int(round(y1 + off[1]))),
-                     (b, g, r), max(1, int(span / (n * 0.55))), cv2.LINE_AA)
-        # end caps
+                     (b, g, r), thick, cv2.LINE_AA)
+        # end caps (slightly darker than the crest so the joint reads as a ball)
         for (cx, cy) in ((x0, y0), (x1, y1)):
-            b, g, r = [int(np.clip(c * 210, 0, 255)) for c in color[::-1]]
+            b, g, r = [int(np.clip(c * 190, 0, 255)) for c in color[::-1]]
             cv2.circle(self._canvas(), (int(round(cx)), int(round(cy))),
-                       max(1, int(span * 0.92)), (b, g, r), -1, cv2.LINE_AA)
+                       max(1, int(span * 0.94)), (b, g, r), -1, cv2.LINE_AA)
 
     def blade(self, P: np.ndarray, pts: Sequence[Vec3], width: float,
               color=(0.86, 0.88, 0.92), edge=(0.55, 0.62, 0.70)) -> None:
@@ -157,7 +162,9 @@ class Raster:
         yy, xx = np.mgrid[0:self.h, 0:self.w]
         r = np.sqrt(((xx - self.w / 2) / (self.w / 2)) ** 2 +
                     ((yy - self.h / 2) / (self.h / 2)) ** 2)
-        vig = np.clip(1.15 - 0.35 * r, 0.55, 1.0)[:, :, None]
+        # smooth falloff; a hard clip here shows up as concentric bands once the
+        # GIF is quantised to a palette
+        vig = (1.02 - 0.20 * np.clip(r, 0, 1.6) ** 2)[:, :, None]
         out = np.clip(img.astype(np.float32) * vig, 0, 255).astype(np.uint8)
         return out
 
