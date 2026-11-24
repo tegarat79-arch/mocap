@@ -1,0 +1,17 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+
+# user footage and produced data (keep the repo light)
+videos/
+out/
+*.mp4
+!testdata/synth_*.mp4
+
+# big model weights are fetched by tools/fetch_models.py
+models/*.task
+models/*.tflite
+
+# misc
+.DS_Store

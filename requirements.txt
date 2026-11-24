@@ -1,0 +1,6 @@
+# Python 3.10+
+mediapipe==0.10.14
+opencv-contrib-python-headless>=4.9
+numpy>=1.24,<2.0        # mediapipe 0.10.x needs numpy 1.x
+scipy>=1.10             # zero-phase smoothing of the 3D rig
+imageio-ffmpeg>=0.4.9   # bundled ffmpeg binary (decode/encode without a system install)
