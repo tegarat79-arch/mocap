@@ -1,0 +1,79 @@
+{
+  "katana": {
+    "nagasa": 0.7,
+    "tsuka": 0.26,
+    "sori": 0.018,
+    "motohaba": 0.03,
+    "sakihaba": 0.022,
+    "kasane": 0.007,
+    "kissaki_len": 0.04,
+    "tsuba_diameter": 0.075,
+    "tsuba_thickness": 0.005,
+    "habaki_len": 0.03,
+    "saya_clearance": 0.0012,
+    "kojiri_len": 0.035,
+    "koiguchi_len": 0.02,
+    "kurikata_at": 0.13,
+    "wrap_bands": 12,
+    "segs": 64,
+    "total": 0.96,
+    "blade_len": 0.7,
+    "note": "metres; canonical katana unless overridden"
+  },
+  "katana_constants": {
+    "NAGASA": 0.7,
+    "TSUKA": 0.26,
+    "TOTAL_LEN_M": 0.96,
+    "TSUKA_FRAC": 0.27083333333333337,
+    "TSUBA_FRAC": 0.27083333333333337,
+    "BLADE_LEN_M": 0.7,
+    "SORI": 0.018,
+    "MOTOHABA": 0.03,
+    "SAKIHABA": 0.022,
+    "KASANE": 0.007,
+    "KISSAKI_LEN": 0.04,
+    "TSUBA_DIAMETER": 0.075,
+    "TSUBA_THICKNESS": 0.005,
+    "GRIP_RIGHT_FRAC": 0.1,
+    "GRIP_LEFT_FRAC": 0.24,
+    "SAYA_CLEARANCE": 0.0012,
+    "SAYA_KOIGUCHI_FRAC": 0.27083333333333337
+  },
+  "character": {
+    "bone_count": 51,
+    "height_m": 1.85,
+    "head_length_m": 0.24,
+    "heads_tall": 7.71,
+    "shoulder_width_m": 0.455,
+    "arm_span_m": 0.681,
+    "hip_width_m": 0.19,
+    "has_fingers": true,
+    "mixamo_names": true,
+    "proportions": {
+      "height": 1.83,
+      "head_len": 0.24,
+      "shoulder_w": 0.455,
+      "hip_w": 0.19,
+      "chest_d": 0.235,
+      "waist_d": 0.18,
+      "upper_arm": 0.305,
+      "fore_arm": 0.255,
+      "hand": 0.19,
+      "thigh": 0.435,
+      "shin": 0.42,
+      "foot": 0.265,
+      "neck": 0.085
+    }
+  },
+  "stage": {
+    "courtyard_m": [
+      12.0,
+      12.0
+    ],
+    "step_height_m": 0.18,
+    "engawa_height_m": 0.36,
+    "torii_height_m": 4.2,
+    "lantern_height_m": 1.3,
+    "parts": 8
+  }
+}

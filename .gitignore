@@ -15,3 +15,7 @@ models/*.tflite
 
 # misc
 .DS_Store
+
+# phase-2 build intermediates
+assets/previews/*.jpg
+!assets/previews/_montage.jpg

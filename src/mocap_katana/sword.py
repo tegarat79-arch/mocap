@@ -35,11 +35,14 @@ import numpy as np
 
 from .pose import FramePose
 
-# Katana proportions (fraction of total length, kashira = 0, kissaki = 1)
-TSUKA_FRAC = 0.28        # hilt length / total  (~30 cm of ~103 cm)
-TSUBA_FRAC = 0.29
-TOTAL_LEN_M = 1.02       # kashira -> kissaki
-BLADE_LEN_M = 0.73       # tsuba -> kissaki
+# Katana proportions come from the shared dimension table (dims.py) so the
+# tracker prior, the generated asset and the animation layer always agree.
+from . import dims
+
+TSUKA_FRAC = dims.TSUKA_FRAC      # hilt / total
+TSUBA_FRAC = dims.TSUBA_FRAC      # guard plane / total
+TOTAL_LEN_M = dims.TOTAL_LEN_M    # kashira -> kissaki (0.96 m)
+BLADE_LEN_M = dims.BLADE_LEN_M    # tsuba -> kissaki (0.70 m)
 
 
 @dataclass

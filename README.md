@@ -120,3 +120,91 @@ testdata/           کلیپ‌های مصنوعی + ground truth
 videos/             ← ویدیوهای شما (در گیت نگه داشته نمی‌شوند)
 out/                خروجی‌ها (در گیت نگه داشته نمی‌شوند)
 ```
+
+---
+
+# مرحله ۲ — کاراکتر، کاتانا و کتابخانه‌ی انیمیشن (زیرساخت، آماده)
+
+این بخش **مستقل از ویدیوهای شما** ساخته شده و همه‌چیز به‌صورت برنامه‌نویسی‌شده
+(procedural) تولید می‌شود: بدون Blender، بدون دانلود مدل آماده. هر عدد قابل
+تنظیم است و خروجی همان چیزی است که موتور بازی می‌گیرد.
+
+## ۲٫۱ کاراکتر ریگ‌شده (خانواده‌ی Y Bot / Mixamo)
+
+```bash
+PYTHONPATH=src .venv/bin/python -m mocap_katana.assets.build --out assets
+```
+
+| مشخصه | مقدار |
+|---|---|
+| قد | ۱٫۸۵ متر |
+| تعداد بون | ۵۱ (بدن) + ۲ (شمشیر و غلاف) |
+| نام‌گذاری | Mixamo (`mixamorig:Hips` … `mixamorig:RightHandPinky3`) |
+| پهنای شانه | ۰٫۴۵۵ متر |
+| بازه‌ی دست (نوک انگشت تا نوک انگشت) | ۱٫۹۳۸ متر |
+| نسبت قد به سر | ۷٫۷۱ سر |
+
+فایل‌ها: `assets/character_heroic_male.glb`،
+`assets/skeleton_heroic_male.fbx`، `assets/dimensions.json`.
+
+## ۲٫۲ کاتانا + غلاف (saya) نرمال‌شده
+
+همه‌ی اعداد در یک جدول مشترک (`src/mocap_katana/dims.py`) هستند، پس **ردیاب
+مرحله ۱، فایل سه‌بعدی و لایه‌ی انیمیشن همیشه با هم می‌خوانند**:
+
+| جزء | متر |
+|---|---|
+| nagasa (تیغه، tsuba→kissaki) | ۰٫۷۰ |
+| tsuka (دسته) | ۰٫۲۶ |
+| کل (kashira→kissaki) | ۰٫۹۶ |
+| سوری (انحنا) | ۰٫۰۱۸ |
+
+نقطه‌ی گرفتن دست راست ۱۰٪ و دست چپ ۲۴٪ از kashira؛ tsuba مبدأ مش شمشیر است،
+یعنی محور تیغه دقیقاً `+X` مش است و در موتور بدون حدس‌زدن قابل استفاده است.
+غلاف روی هیپ چپ، دهانه (koiguchi) رو به جلو، نوک ۱۲ درجه رو به پایین — همان
+چیزی که کشیدن (battō) را ممکن می‌کند.
+
+## ۲٫۳ کتابخانه‌ی انیمیشن — ۲۳ کلیپ، ۶۰ فریم بر ثانیه
+
+```bash
+PYTHONPATH=src .venv/bin/python -m mocap_katana.anim.clips --out assets
+```
+
+خروجی: یک فایل `assets/heroic_male_animations.glb` (۳٫۸ مگابایت، ۲۳ انیمیشن،
+۱۰۶ کانال در هر کلیپ) به‌همراه JSON خام هر کلیپ در `assets/clips/`.
+
+| خانواده | کلیپ‌ها | فریم |
+|---|---|---|
+| گارد (loop) | `guard_chudan`, `guard_jodan`, `guard_gedan` | ۱۲۰ / ۹۰ / ۹۰ |
+| دفlect (parry) | `deflect_above`, `deflect_left`, `deflect_right` | ۳۰ |
+| بلاک (دریافت ضربه) | `block_above`, `block_left`, `block_right` | ۴۰ |
+| حمله | `attack_kesa`, `attack_kirioroshi`, `draw_slash` | ۴۶ / ۴۶ / ۴۲ |
+| واکنش | `hit_reaction`, `hit_reaction_back`, `dodge_backstep` | ۳۶ / ۳۶ / ۳۰ |
+| کشیدن/غلاف کردن | `draw_katana`, `sheathe_katana` | ۵۴ / ۷۲ |
+| حرکت | `idle_combat`, `walk_guarded`, `run_leap`, `strafe_left`, `strafe_right`, `crouch_ready` | ۱۲۰…۴۰ |
+
+**زمان‌بندی دفlect دقیق است، نه تقریبی** (این مهم‌ترین چیز برای حس Sekiro است):
+۰–۴ پیش‌تنش، ۴–۷ اسنپ دو فریمی، **برخورد در فریم ۷**، ۷–۱۱ نگه‌داشتن تماس
+(همان پنجره‌ی parry)، ۱۱–۲۰ بازگشت با کمی overshoot، ۲۰–۳۰ ساکن شدن.
+بلاک ۴۰ فریمی است و بدنه ۱۴ سانتی‌متر به عقب سُر می‌خورد.
+
+## ۲٫۴ پیش‌نمایش بدون GPU
+
+```bash
+PYTHONPATH=src .venv/bin/python -m mocap_katana.gfx.preview --out assets/previews
+```
+
+یک رندرر نرم‌افزاری (capsule + z-buffer) که **همان داده‌ی GLB** را می‌کشد؛
+برای هر کلیپ یک نوار فریم و در آخر یک montage در
+`assets/previews/_montage.jpg` تولید می‌شود.
+
+## ۲٫۵ سلسله‌مراتب شمشیر و غلاف
+
+```
+Armature/Hips ── (استخوان‌های بدن)
+             ├─ Saya    (غلاف، چسبیده به هیپ؛ در کلیپ‌های بدون شمشیر کشیده)
+             └─ … RightHand ── Katana  (شمشیر دقیقاً در دست راست)
+```
+
+انیمیشن شمشیر/غلاف در فضای جهانی نوشته و بعد به تبدیل محلی نسبت به والدشان
+تبدیل می‌شود، پس در موتور بدون constraint به دست و هیپ چسبیده می‌مانند.

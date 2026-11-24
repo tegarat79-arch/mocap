@@ -1,0 +1,57 @@
+{
+  "character": {
+    "nodes": 53,
+    "meshes": 1,
+    "animations": [],
+    "materials": 4,
+    "bytes": 167836,
+    "bones": 51,
+    "vertices": 1916
+  },
+  "katana": {
+    "nodes": 5,
+    "meshes": 1,
+    "animations": [],
+    "materials": 4,
+    "bytes": 65924,
+    "blade_length_m": 0.7,
+    "blade_width_m": 0.0437,
+    "blade_thickness_m": 0.007,
+    "tsuka_length_m": 0.2635,
+    "total_kashira_to_kissaki_m": 0.96,
+    "area_m2": 0.7,
+    "vertices": 322,
+    "matches_tracker_assumption": true,
+    "tracker_prior_m": 0.96,
+    "note": "katana: nagasa 70cm, tsuka 26cm, sori 1.8cm, motohaba 3.0cm"
+  },
+  "saya": {
+    "nodes": 3,
+    "meshes": 1,
+    "animations": [],
+    "materials": 2,
+    "bytes": 64584,
+    "koiguchi_x_m": 0.0
+  },
+  "stage": {
+    "nodes": 9,
+    "meshes": 1,
+    "animations": [],
+    "materials": 6,
+    "bytes": 29776,
+    "courtyard_m": [
+      12.0,
+      12.0
+    ],
+    "step_height_m": 0.18,
+    "engawa_height_m": 0.36,
+    "torii_height_m": 4.2,
+    "lantern_height_m": 1.3,
+    "parts": 8
+  },
+  "fbx": {
+    "path": "assets/skeleton_heroic_male.fbx",
+    "bytes": 13445,
+    "joints": 51
+  }
+}

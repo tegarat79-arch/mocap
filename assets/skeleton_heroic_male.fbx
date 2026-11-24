@@ -1,0 +1,481 @@
+; FBX 7.4.0 project file
+; mocap-katana skeleton take
+FBXHeaderExtension:  {
+  FBXHeaderVersion: 1003
+  Creator: "mocap-katana"
+  FBXVersion: 7400
+}
+GlobalSettings:  {
+  Version: 1000
+  Properties70:  {
+    P: "UpAxis", "int", "Integer", "", 2
+    P: "UpAxisSign", "int", "Integer", "",1
+    P: "FrontAxis", "int", "Integer", "",2
+    P: "FrontAxisSign", "int", "Integer", "",-1
+    P: "CoordAxis", "int", "Integer", "",0
+    P: "CoordAxisSign", "int", "Integer", "",1
+    P: "UnitScaleFactor", "double", "Number", "",100
+  }
+}
+Objects:  {
+  Model: 1000, "Model::mixamorig:Hips", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,0.960750,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1001, "Model::mixamorig:Spine", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,0.146400,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1002, "Model::mixamorig:Spine1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,0.100000,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1003, "Model::mixamorig:Spine2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,0.101300,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1004, "Model::mixamorig:Neck", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,0.170190,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1005, "Model::mixamorig:Head", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,0.067710,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1006, "Model::mixamorig:HeadTop_End", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,0.283650,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1007, "Model::mixamorig:LeftShoulder", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.035000,0.150190,0.020000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1008, "Model::mixamorig:LeftArm", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.192500,0.020000,-0.020000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1009, "Model::mixamorig:LeftForeArm", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.042448,-0.302032,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1010, "Model::mixamorig:LeftHand", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.035489,-0.252518,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1011, "Model::mixamorig:LeftHandThumb1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.026544,-0.103483,0.046200
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1012, "Model::mixamorig:LeftHandThumb2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.003437,-0.024453,-0.000593
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1013, "Model::mixamorig:LeftHandIndex1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.026544,-0.103483,0.053400
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1014, "Model::mixamorig:LeftHandIndex2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002901,-0.020643,0.001501
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1015, "Model::mixamorig:LeftHandIndex3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002901,-0.020643,0.001501
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1016, "Model::mixamorig:LeftHandMiddle1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.026544,-0.103483,0.057000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1017, "Model::mixamorig:LeftHandMiddle2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002888,-0.020549,0.002490
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1018, "Model::mixamorig:LeftHandMiddle3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002888,-0.020549,0.002490
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1019, "Model::mixamorig:LeftHandRing1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.026544,-0.103483,0.060600
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1020, "Model::mixamorig:LeftHandRing2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002869,-0.020411,0.003463
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1021, "Model::mixamorig:LeftHandRing3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002869,-0.020411,0.003463
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1022, "Model::mixamorig:LeftHandPinky1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.026544,-0.103483,0.064200
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1023, "Model::mixamorig:LeftHandPinky2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002843,-0.020230,0.004413
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1024, "Model::mixamorig:LeftHandPinky3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.002843,-0.020230,0.004413
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1025, "Model::mixamorig:LeftUpLeg", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.095000,0.000000,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1026, "Model::mixamorig:LeftLeg", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.007600,-0.439200,0.010000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1027, "Model::mixamorig:LeftFoot", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.006650,-0.439200,-0.010000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1028, "Model::mixamorig:LeftToeBase", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,-0.053528,0.190800
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1029, "Model::mixamorig:RightShoulder", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.035000,0.150190,0.020000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1030, "Model::mixamorig:RightArm", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.192500,0.020000,-0.020000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1031, "Model::mixamorig:RightForeArm", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.042448,-0.302032,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1032, "Model::mixamorig:RightHand", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.035489,-0.252518,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1033, "Model::mixamorig:RightHandThumb1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.026544,-0.103483,0.046200
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1034, "Model::mixamorig:RightHandThumb2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.003437,-0.024453,-0.000593
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1035, "Model::mixamorig:RightHandIndex1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.026544,-0.103483,0.053400
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1036, "Model::mixamorig:RightHandIndex2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002901,-0.020643,0.001501
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1037, "Model::mixamorig:RightHandIndex3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002901,-0.020643,0.001501
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1038, "Model::mixamorig:RightHandMiddle1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.026544,-0.103483,0.057000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1039, "Model::mixamorig:RightHandMiddle2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002888,-0.020549,0.002490
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1040, "Model::mixamorig:RightHandMiddle3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002888,-0.020549,0.002490
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1041, "Model::mixamorig:RightHandRing1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.026544,-0.103483,0.060600
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1042, "Model::mixamorig:RightHandRing2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002869,-0.020411,0.003463
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1043, "Model::mixamorig:RightHandRing3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002869,-0.020411,0.003463
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1044, "Model::mixamorig:RightHandPinky1", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.026544,-0.103483,0.064200
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1045, "Model::mixamorig:RightHandPinky2", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002843,-0.020230,0.004413
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1046, "Model::mixamorig:RightHandPinky3", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.002843,-0.020230,0.004413
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1047, "Model::mixamorig:RightUpLeg", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",-0.095000,0.000000,0.000000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1048, "Model::mixamorig:RightLeg", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.007600,-0.439200,0.010000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1049, "Model::mixamorig:RightFoot", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.006650,-0.439200,-0.010000
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+  Model: 1050, "Model::mixamorig:RightToeBase", "LimbNode" {
+    Version: 232
+    Properties70:  {
+      P: "Lcl Translation", "Lcl Translation", "", "A",0.000000,-0.053528,0.190800
+    }
+    Shading: Y
+    Culling: "CullingOff"
+  }
+}
+Connections:  {
+  C: "OO",1001,1000
+  C: "OO",1002,1001
+  C: "OO",1003,1002
+  C: "OO",1004,1003
+  C: "OO",1005,1004
+  C: "OO",1006,1005
+  C: "OO",1007,1003
+  C: "OO",1008,1007
+  C: "OO",1009,1008
+  C: "OO",1010,1009
+  C: "OO",1011,1010
+  C: "OO",1012,1011
+  C: "OO",1013,1010
+  C: "OO",1014,1013
+  C: "OO",1015,1014
+  C: "OO",1016,1010
+  C: "OO",1017,1016
+  C: "OO",1018,1017
+  C: "OO",1019,1010
+  C: "OO",1020,1019
+  C: "OO",1021,1020
+  C: "OO",1022,1010
+  C: "OO",1023,1022
+  C: "OO",1024,1023
+  C: "OO",1025,1000
+  C: "OO",1026,1025
+  C: "OO",1027,1026
+  C: "OO",1028,1027
+  C: "OO",1029,1003
+  C: "OO",1030,1029
+  C: "OO",1031,1030
+  C: "OO",1032,1031
+  C: "OO",1033,1032
+  C: "OO",1034,1033
+  C: "OO",1035,1032
+  C: "OO",1036,1035
+  C: "OO",1037,1036
+  C: "OO",1038,1032
+  C: "OO",1039,1038
+  C: "OO",1040,1039
+  C: "OO",1041,1032
+  C: "OO",1042,1041
+  C: "OO",1043,1042
+  C: "OO",1044,1032
+  C: "OO",1045,1044
+  C: "OO",1046,1045
+  C: "OO",1047,1000
+  C: "OO",1048,1047
+  C: "OO",1049,1048
+  C: "OO",1050,1049
+}

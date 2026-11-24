@@ -1,0 +1,186 @@
+[
+  {
+    "name": "idle_combat",
+    "frames": 120,
+    "seconds": 2.0,
+    "loop": true,
+    "file": "idle_combat.json",
+    "notes": "Sekiro-style guarded locomotion, sword sheathed"
+  },
+  {
+    "name": "walk_guarded",
+    "frames": 120,
+    "seconds": 2.0,
+    "loop": true,
+    "file": "walk_guarded.json",
+    "notes": "Sekiro-style guarded locomotion, sword sheathed"
+  },
+  {
+    "name": "run_leap",
+    "frames": 40,
+    "seconds": 0.667,
+    "loop": true,
+    "file": "run_leap.json",
+    "notes": "Sekiro-style guarded locomotion, sword sheathed"
+  },
+  {
+    "name": "strafe_left",
+    "frames": 90,
+    "seconds": 1.5,
+    "loop": true,
+    "file": "strafe_left.json",
+    "notes": "Sekiro-style guarded locomotion, sword sheathed"
+  },
+  {
+    "name": "strafe_right",
+    "frames": 90,
+    "seconds": 1.5,
+    "loop": true,
+    "file": "strafe_right.json",
+    "notes": "Sekiro-style guarded locomotion, sword sheathed"
+  },
+  {
+    "name": "crouch_ready",
+    "frames": 90,
+    "seconds": 1.5,
+    "loop": true,
+    "file": "crouch_ready.json",
+    "notes": "Sekiro-style guarded locomotion, sword sheathed"
+  },
+  {
+    "name": "draw_katana",
+    "frames": 54,
+    "seconds": 0.9,
+    "loop": false,
+    "file": "draw_katana.json",
+    "notes": "batt\u014djutsu draw"
+  },
+  {
+    "name": "sheathe_katana",
+    "frames": 72,
+    "seconds": 1.2,
+    "loop": false,
+    "file": "sheathe_katana.json",
+    "notes": "noto (resheath)"
+  },
+  {
+    "name": "guard_chudan",
+    "frames": 120,
+    "seconds": 2.0,
+    "loop": true,
+    "file": "guard_chudan.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "guard_jodan",
+    "frames": 90,
+    "seconds": 1.5,
+    "loop": true,
+    "file": "guard_jodan.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "guard_gedan",
+    "frames": 90,
+    "seconds": 1.5,
+    "loop": true,
+    "file": "guard_gedan.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "deflect_above",
+    "frames": 30,
+    "seconds": 0.5,
+    "loop": false,
+    "file": "deflect_above.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "deflect_left",
+    "frames": 30,
+    "seconds": 0.5,
+    "loop": false,
+    "file": "deflect_left.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "deflect_right",
+    "frames": 30,
+    "seconds": 0.5,
+    "loop": false,
+    "file": "deflect_right.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "block_above",
+    "frames": 40,
+    "seconds": 0.667,
+    "loop": false,
+    "file": "block_above.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "block_left",
+    "frames": 40,
+    "seconds": 0.667,
+    "loop": false,
+    "file": "block_left.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "block_right",
+    "frames": 40,
+    "seconds": 0.667,
+    "loop": false,
+    "file": "block_right.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "attack_kesa",
+    "frames": 46,
+    "seconds": 0.767,
+    "loop": false,
+    "file": "attack_kesa.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "attack_kirioroshi",
+    "frames": 46,
+    "seconds": 0.767,
+    "loop": false,
+    "file": "attack_kirioroshi.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "draw_slash",
+    "frames": 42,
+    "seconds": 0.7,
+    "loop": false,
+    "file": "draw_slash.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "hit_reaction",
+    "frames": 36,
+    "seconds": 0.6,
+    "loop": false,
+    "file": "hit_reaction.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "hit_reaction_back",
+    "frames": 36,
+    "seconds": 0.6,
+    "loop": false,
+    "file": "hit_reaction_back.json",
+    "notes": "Sekiro-style combat clip"
+  },
+  {
+    "name": "dodge_backstep",
+    "frames": 30,
+    "seconds": 0.5,
+    "loop": false,
+    "file": "dodge_backstep.json",
+    "notes": "Sekiro-style combat clip"
+  }
+]
