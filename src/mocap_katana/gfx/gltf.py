@@ -420,43 +420,61 @@ def write_fbx_ascii_skeleton(nodes: Sequence[Node], bones: Dict[str, str],
 
     takes: List[str] = []
     anim_curves: List[str] = []
-    for take_name, curves in anims:
+    for take_i, (take_name, curves) in enumerate(anims):
+        # IDs must be unique across the whole file, so every take gets its own
+        # block; without this the 2nd..nth takes overwrite the 1st on import.
+        stack_id = 9000 + take_i * 2
+        layer_id = stack_id + 1
+        base = 20000 + take_i * 4000
         nframes = max((len(v.get("T", v.get("R", v.get("S", [])))) for v in curves.values()),
                       default=0)
         if not nframes:
             continue
         anim_curves.append(
-            f'  AnimationStack: 9000, "AnimStack::{take_name}", "" {{\n'
+            f'  AnimationStack: {stack_id}, "AnimStack::{take_name}", "" {{\n'
             f'    Properties70:  {{}}\n  }}\n'
-            f'  AnimationLayer: 9100, "AnimLayer::{take_name}", "" {{\n'
+            f'  AnimationLayer: {layer_id}, "AnimLayer::{take_name}", "" {{\n'
             f'  }}'
         )
-        anim_curves.append(f'  C: "OO",9000,0')
-        anim_curves.append(f'  C: "OO",9100,9000')
-        for bname, ch in curves.items():
+        anim_curves.append(f'  C: "OO",{stack_id},0')
+        anim_curves.append(f'  C: "OO",{layer_id},{stack_id}')
+        for bi, (bname, ch) in enumerate(curves.items()):
             if bname not in idx:
                 continue
-            bid = 20000 + list(curves).index(bname) * 10
-            anim_curves.append(
-                f'  AnimationCurveNode: {bid}, "AnimCurveNode::{bname}_T", "" {{\n'
-                f'    Properties70:  {{\n'
-                f'      P: "d|X", "Number", "", "A",0\n'
-                f'      P: "d|Y", "Number", "", "A",0\n'
-                f'      P: "d|Z", "Number", "", "A",0\n'
-                f'    }}\n  }}')
-            anim_curves.append(f'  C: "OO",{bid},{idx[bname]}')
-            anim_curves.append(f'  C: "OP",{bid},9100, "Lcl Translation"')
-            for axis, k in enumerate("XYZ", start=1):
-                cid = bid + k
+            for kind, width, fbx_prop, axes in (
+                    ("T", 3, "Lcl Translation", "XYZ"),
+                    ("R", 3, "Lcl Rotation", "XYZ"),
+                    ("S", 3, "Lcl Scaling", "XYZ")):
+                vals = ch.get(kind)
+                if vals is None:
+                    continue
+                vals = np.asarray(vals, float)
+                if vals.ndim != 2 or vals.shape[0] == 0:
+                    continue
+                if kind == "S" and np.allclose(vals, 1.0):
+                    continue          # unit scale adds nothing to the file
+                bid = base + bi * 40 + {"T": 0, "R": 10, "S": 20}[kind]
                 anim_curves.append(
-                    f'  AnimationCurve: {cid}, "AnimCurve::{bname}_T_{k}", "" {{\n'
-                    f'    Default: 0\n    KeyVer: 4008\n    KeyTime: ' +
-                    ",".join(str(int(round(i * 46186158000 / fps)))
-                             for i in range(nframes)) +
-                    '\n    KeyValueFloat: ' +
-                    ",".join(f"{float(v):.6f}" for v in ch.get("T", np.zeros((nframes, 3)))[:, axis - 1]) +
-                    '\n    KeyAttrFlags: 24840\n  }')
-                anim_curves.append(f'  C: "OP",{cid},{bid}, "d|{k}"')
+                    f'  AnimationCurveNode: {bid}, "AnimCurveNode::{bname}_{kind}", "" {{\n'
+                    f'    Properties70:  {{\n'
+                    f'      P: "d|X", "Number", "", "A",0\n'
+                    f'      P: "d|Y", "Number", "", "A",0\n'
+                    f'      P: "d|Z", "Number", "", "A",0\n'
+                    f'    }}\n  }}')
+                anim_curves.append(f'  C: "OO",{bid},{idx[bname]}')
+                anim_curves.append(f'  C: "OP",{bid},{layer_id}, "{fbx_prop}"')
+                for k, axis_name in enumerate(axes, start=1):
+                    cid = bid + k
+                    col = vals[:, k - 1]
+                    anim_curves.append(
+                        f'  AnimationCurve: {cid}, "AnimCurve::{bname}_{kind}_{k}", "" {{\n'
+                        f'    Default: {float(col[0]):.6f}\n    KeyVer: 4008\n    KeyTime: ' +
+                        ",".join(str(int(round(i * 46186158000 / fps)))
+                                 for i in range(vals.shape[0])) +
+                        '\n    KeyValueFloat: ' +
+                        ",".join(f"{float(v):.6f}" for v in col) +
+                        '\n    KeyAttrFlags: 24840\n  }')
+                    anim_curves.append(f'  C: "OP",{cid},{bid}, "d|{axis_name}"')
 
     head = (
         '; FBX 7.4.0 project file\n; mocap-katana skeleton take\n'

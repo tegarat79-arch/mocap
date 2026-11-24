@@ -171,7 +171,9 @@ PYTHONPATH=src .venv/bin/python -m mocap_katana.anim.clips --out assets
 ```
 
 خروجی: یک فایل `assets/heroic_male_animations.glb` (۳٫۸ مگابایت، ۲۳ انیمیشن،
-۱۰۶ کانال در هر کلیپ) به‌همراه JSON خام هر کلیپ در `assets/clips/`.
+۱۰۶ کانال در هر کلیپ) به‌همراه JSON خام هر کلیپ در `assets/clips/` و یک فایل
+`assets/heroic_male_animations.fbx` که هر کلیپ به‌صورت یک **take** جدا
+(Autodesk/MotionBuilder/Unity) در آن است.
 
 | خانواده | کلیپ‌ها | فریم |
 |---|---|---|

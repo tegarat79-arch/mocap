@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -338,14 +339,68 @@ def write_clip_json(out_dir: str, clips: Sequence[Clip]) -> None:
         json.dump(index, fh, indent=2)
 
 
+def build_library_fbx(out_path: str, clips: Sequence[Clip] | None = None) -> str:
+    """Write every clip as a take in one ASCII FBX.
+
+    FBX euler curves are XYZ degrees in the same Y-up space as the GLB (both
+    come from ``poselib.local_transforms``), so the file drops straight into
+    Maya / MotionBuilder / Unity with one take per clip.
+    """
+    clips = list(clips if clips is not None else library())
+    nodes, idx, special = _node_layout(kt.KatanaSpec())
+    # parent map for the FBX connections
+    parents: Dict[str, str] = {}
+    B = ch.build_skeleton()
+    for n in list(B):
+        p = B[n]["parent"]
+        parents[ch.mixamo_name(n)] = ch.mixamo_name(p) if p else ""
+    parents["Katana"] = ch.mixamo_name("RightHand")
+    parents["Saya"] = ch.mixamo_name("Hips")
+    parents["Armature"] = ""
+
+    def _euler_deg(q: np.ndarray) -> np.ndarray:
+        """Quaternion (xyzw) -> XYZ euler in degrees, FBX-compatible order."""
+        x, y, z, w = [float(v) for v in q]
+        sinr = 2.0 * (w * x + y * z)
+        cosr = 1.0 - 2.0 * (x * x + y * y)
+        roll = math.atan2(sinr, cosr)
+        sinp = 2.0 * (w * y - z * x)
+        sinp = max(-1.0, min(1.0, sinp))
+        pitch = math.asin(sinp)
+        siny = 2.0 * (w * z + x * y)
+        cosy = 1.0 - 2.0 * (y * y + z * z)
+        yaw = math.atan2(siny, cosy)
+        return np.degrees([roll, pitch, yaw])
+
+    anims = []
+    for c in clips:
+        chan = clip_to_channels(c, nodes, idx, special)   # node index -> TRS
+        curves: Dict[str, Dict[str, np.ndarray]] = {}
+        for ni, chmap in chan.items():
+            name = nodes[ni].name
+            T = chmap["translation"][1]
+            q = chmap["rotation"][1]
+            curves[name] = {
+                "T": np.asarray(T, float),
+                "R": np.asarray([_euler_deg(x) for x in q], float),
+            }
+        anims.append((c.name, curves))
+    gltf.write_fbx_ascii_skeleton(nodes, parents, anims, clips[0].fps, out_path)
+    return out_path
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default="assets")
+    ap.add_argument("--no-fbx", action="store_true")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     clips = library()
     info = build_library_glb(os.path.join(a.out, "heroic_male_animations.glb"))
     write_clip_json(os.path.join(a.out, "clips"), clips)
+    if not a.no_fbx:
+        p = build_library_fbx(os.path.join(a.out, "heroic_male_animations.fbx"), clips)
+        print(f"  fbx takes -> {p}")
     print(json.dumps({k: v for k, v in info.items() if k != "clips"}, indent=1)[:600])
     for name, c in info["clips"].items():
         print(f"  {name:18s} {c['frames']:4d} frames  {c['seconds']:.2f}s  loop={c['loop']}")
