@@ -1974,6 +1974,14 @@ async def run_hunt(
     wave_number: int | None = None,
     max_waves: int = 1,
     kind: CampaignKind | None = None,
+    autonomous: bool = False,
+    conditions: dict | None = None,
+    progress_target: float | None = None,
+    timer_seconds: int | None = None,
+    clarify_questions: list[str] | None = None,
+    resume_state: dict | None = None,
+    post_discussion: bool = False,
+    mode: str = "standard",  # standard, uncensored, blackhat,
 ) -> HuntRun:
     """Recon, then wave(s). Returns the run for the closing report.
 
@@ -2050,7 +2058,7 @@ async def run_hunt(
                 f"run a wave yet. Start with `/{kind.command} {run.target}`."
             ),
         })
-        return run
+    return run
 
     # ---- recon, or the recon we already have.
     #
