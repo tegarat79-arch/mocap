@@ -1277,9 +1277,9 @@ async def test_system_theme(wd: Path) -> None:
             pass
         os.waitpid(pid, 0)
 
-        verdict = res.decode(errors="replace").strip()
+        count_seq = seen.count(b"\x1b]")
         check("termcolors: the queries go out batched, not one at a time",
-              seen.count(b"\x1b]") >= 18, f"{seen.count(b'\x1b]')} sequences")
+              count_seq >= 18, f"{count_seq} sequences")
         check("termcolors: the tty path really reads and parses a reply",
               "RESULT #1e2e3e #cdd6f4 16 #f38ba8 #585b70" in verdict, verdict[-80:])
         check("termcolors: and leaves the terminal restored afterwards",
