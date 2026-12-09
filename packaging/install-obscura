@@ -2,6 +2,13 @@
 # Install Scavenger's pinned Obscura browser without vendoring a 70+ MB binary.
 # Upstream: https://github.com/h4ckf0r0day/obscura (Apache-2.0)
 
+# Install Suricata Pro / IDS-IPS Integration (Warden EDR synergy)
+# Version: 8.0.8 (released 2026-10-29) - 32 vulnerabilities fixed
+# Ruleset: ET Pro (72,000+ rules) + OISF security policy
+# Modes: IDS (Detection), IPS (Prevention via NFQUEUE/AF_PACKET), NSM (Monitoring)
+# Installation: sudo apt update && sudo apt install suricata -y
+# Configuration: /etc/suricata/suricata.yaml (HOME_NET, copy-mode: ips)
+
 set -euo pipefail
 
 VERSION="${SCAVENGER_OBSCURA_VERSION:-v0.2.8}"
