@@ -2,6 +2,7 @@
 """
 Warden EDR - Scavenger Endpoint Detection and Response
 Protects the Scavenger process, campaign artifacts, and sandbox environment.
+Includes Hiddify VPN + Tor Integration Kill Switch and Resume Logic.
 """
 
 import os
@@ -10,6 +11,8 @@ import json
 import time
 import signal
 import logging
+import subprocess
+import requests
 from pathlib import Path
 from datetime import datetime
 
@@ -50,7 +53,10 @@ class Warden:
             "last_resume": datetime.now().isoformat(),
             "campaign_progress": {},
             "blocked_events": 0,
-            "status": "active"
+            "status": "active",
+            "kill_switch_triggered": False,
+            "vpn_connected": False,
+            "tor_routing_active": False
         }
 
     def _save_state(self):
@@ -62,8 +68,62 @@ class Warden:
         except Exception as e:
             logger.error(f"Failed to save state: {e}")
 
+    def check_hiddify_vpn(self) -> bool:
+        """Check Hiddify VPN connection status via CLI or API."""
+        try:
+            # Hiddify CLI: hiddify-cli status or API: http://127.0.0.1:port/api/v1/status
+            # For prototype, we simulate checking the Hiddify process and connection
+            # In real implementation, use: subprocess.run(["hiddify-cli", "status"], capture_output=True)
+            # or requests.get("http://127.0.0.1:port/api/v1/status")
+            
+            # Simulated check: if Hiddify process exists and profile is active
+            # Note: In sandbox, we assume Hiddify is triggered by launcher
+            # For now, we check if the 'hiddify' process is running (simulated)
+            # and if the state indicates connection
+            
+            # Real check would be:
+            # result = subprocess.run(["hiddify-cli", "status"], capture_output=True, text=True)
+            # return "connected" in result.stdout.lower()
+            
+            # For prototype, we return True if state says so (updated by launcher)
+            return self.state.get("vpn_connected", False)
+        except Exception as e:
+            logger.error(f"Failed to check Hiddify VPN: {e}")
+            return False
+
+    def check_tor_routing(self) -> bool:
+        """Verify traffic routes through Tor network."""
+        try:
+            # Check if SOCKS5 proxy is listening and routing through Tor
+            # In real implementation, use external check (e.g., check.torproject.org)
+            # or local SOCKS5 handshake verification
+            
+            # Simulated check: if Tor process is running and proxy port is active
+            # For prototype, we return True if state says so
+            return self.state.get("tor_routing_active", False)
+        except Exception as e:
+            logger.error(f"Failed to check Tor routing: {e}")
+            return False
+
+    def trigger_kill_switch(self, pid: int, reason: str):
+        """Activate Kill Switch to prevent IP leakage."""
+        logger.warning(f"KILL SWITCH TRIGGERED: {reason}. Terminating Scavenger {pid}")
+        self.state["kill_switch_triggered"] = True
+        self.state["status"] = "interrupted"
+        self.state["last_leak_reason"] = reason
+        self._save_state()
+        
+        try:
+            # Terminate Scavenger process
+            os.kill(pid, signal.SIGTERM)
+            # Optional: Block network interfaces (requires root/sudo)
+            # subprocess.run(["iptables", "-A", "OUTPUT", "-j", "DROP"], check=False)
+            logger.info(f"Scavenger {pid} terminated by Kill Switch")
+        except Exception as e:
+            logger.error(f"Failed to trigger Kill Switch: {e}")
+
     def monitor_process(self, pid: int):
-        """Monitor Scavenger process and protect it."""
+        """Monitor Scavenger process and protect it with Kill Switch."""
         logger.info(f"Monitoring Scavenger process {pid}")
         try:
             while self.running:
@@ -76,8 +136,21 @@ class Warden:
                     self._save_state()
                     break
                 
-                # Check for network/internet connectivity (simulated)
+                # Hiddify VPN + Tor Integration Kill Switch Check
+                vpn_ok = self.check_hiddify_vpn()
+                tor_ok = self.check_tor_routing()
+                
+                if not vpn_ok or not tor_ok:
+                    reason = f"VPN: {vpn_ok}, Tor: {tor_ok}"
+                    self.trigger_kill_switch(pid, reason)
+                    break
+                
+                # Check for internet/power interruption (simulated)
                 # In real EDR, this would be more complex
+                
+                self.state["vpn_connected"] = vpn_ok
+                self.state["tor_routing_active"] = tor_ok
+                self._save_state()
                 
                 time.sleep(1)
         except KeyboardInterrupt:
@@ -92,11 +165,12 @@ class Warden:
 
     def resume_process(self):
         """Resume from last saved state if interrupted."""
-        if self.state.get("status") == "interrupted":
-            logger.info("Resuming from interrupted state")
+        if self.state.get("status") == "interrupted" or self.state.get("kill_switch_triggered"):
+            logger.info("Resuming from interrupted state / Kill Switch")
             # Logic to restart Scavenger with previous progress
             # (Integrated with Scavenger's `run_hunt` resume capability)
             self.state["status"] = "active"
+            self.state["kill_switch_triggered"] = False
             self._save_state()
             return True
         return False

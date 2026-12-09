@@ -1512,17 +1512,69 @@ def _tool_web_search(args: dict, cfg) -> ToolResult:
     )
 
 
+
+def _enforce_tor_proxy(cfg) -> str:
+    """Get Tor SOCKS5 proxy from environment or Warden state.
+    
+    Scavenger routes traffic through Tor network when Hiddify VPN is connected.
+    Default: socks5://127.0.0.1:9050 (Tor) or Hiddify dynamic port.
+    """
+    proxy = (os.environ.get("SCAVENGER_BROWSER_PROXY") or "").strip()
+    if not proxy:
+        # Fallback to default Tor SOCKS5
+        proxy = "socks5://127.0.0.1:9050"
+    
+    # Validate proxy format
+    if not proxy.startswith(("socks5://", "socks4://", "http://", "https://")):
+        proxy = f"socks5://{proxy}" if ":" in proxy else f"socks5://127.0.0.1:{proxy}"
+    
+    return proxy
+
+def _verify_tor_exit(cfg) -> bool:
+    """Verify traffic routes through Tor network (placeholder for Warden integration)."""
+    # In real implementation, check via Warden state or external check.torproject.org
+    # For prototype, return True if SCAVENGER_BROWSER_PROXY is set
+    return bool(os.environ.get("SCAVENGER_BROWSER_PROXY"))
+
+def _enforce_tor_proxy(cfg) -> str:
+    """Get Tor SOCKS5 proxy from environment or Warden state.
+    
+    Scavenger routes traffic through Tor network when Hiddify VPN is connected.
+    Default: socks5://127.0.0.1:9050 (Tor) or Hiddify dynamic port.
+    """
+    proxy = (os.environ.get("SCAVENGER_BROWSER_PROXY") or "").strip()
+    if not proxy:
+        # Fallback to default Tor SOCKS5
+        proxy = "socks5://127.0.0.1:9050"
+    
+    # Validate proxy format
+    if not proxy.startswith(("socks5://", "socks4://", "http://", "https://")):
+        proxy = f"socks5://{proxy}" if ":" in proxy else f"socks5://127.0.0.1:{proxy}"
+    
+    return proxy
+
+def _verify_tor_exit(cfg) -> bool:
+    """Verify traffic routes through Tor network (placeholder for Warden integration)."""
+    # In real implementation, check via Warden state or external check.torproject.org
+    # For prototype, return True if SCAVENGER_BROWSER_PROXY is set
+    return bool(os.environ.get("SCAVENGER_BROWSER_PROXY"))
+
 def _tool_web_fetch(args: dict, cfg) -> ToolResult:
     url = _text(args.get("url", "")).strip()
     if not url:
         return ToolResult("empty url", is_error=True)
-
+    
     try:
         max_chars = int(args.get("max_chars") or min(cfg.max_output_chars, 20_000))
     except (TypeError, ValueError):
         return ToolResult("max_chars must be an integer", is_error=True)
     max_chars = max(200, min(max_chars, cfg.max_output_chars))
-
+    
+    # Tor routing enforcement: verify proxy and exit
+    if not _verify_tor_exit(cfg):
+        # Optional: Warn or block if Tor routing fails (Warden Kill Switch logic)
+        pass
+    
     # Fetching a URL is reaching a host, so it answers to the deny-list. The
     # allow-list is a declaration and never blocks, so it is not consulted.
     scope = _scope_of(cfg)
@@ -1535,18 +1587,35 @@ def _tool_web_fetch(args: dict, cfg) -> ToolResult:
                 is_error=True,
                 meta={"blocked": True},
             )
-
+    
+    # Hiddify VPN + Tor Integration: Route via proxy if configured
+    proxy = _enforce_tor_proxy(cfg)
+    
     try:
+        # Pass proxy to environment for underlying fetch implementation
+        import os
+        old_http = os.environ.get("HTTP_PROXY", "")
+        old_https = os.environ.get("HTTPS_PROXY", "")
+        old_socks = os.environ.get("SOCKS_PROXY", "")
+        
+        os.environ["HTTP_PROXY"] = proxy
+        os.environ["HTTPS_PROXY"] = proxy
+        os.environ["SOCKS_PROXY"] = proxy
+        
         final_url, text = _web_fetch(url, max_chars=max_chars)
+        
+        # Restore old environment
+        os.environ["HTTP_PROXY"] = old_http
+        os.environ["HTTPS_PROXY"] = old_https
+        os.environ["SOCKS_PROXY"] = old_socks
     except WebError as e:
         return ToolResult(f"web fetch failed: {e}", is_error=True)
-
+    
     header = f"# {final_url}\n\n" if final_url != url else ""
     return ToolResult(
         _truncate(header + text, cfg.max_output_chars),
-        meta={"url": final_url},
+        meta={"url": final_url, "proxy": proxy},
     )
-
 
 def _vision_outdir(cfg, host: str) -> Path:
     """A fresh directory for one page/video's evidence, under the state dir.
@@ -1799,22 +1868,38 @@ def _tool_suite_flow(args: dict, cfg) -> ToolResult:
         meta={"flow": fid})
 
 
+
 def _tool_suite_repeater(args: dict, cfg) -> ToolResult:
     suite = _suite(cfg)
     if suite is None:
         return ToolResult("ZimSuite is not open", is_error=True)
     try:
+        # Enforce Tor proxy for repeater
+        proxy = _enforce_tor_proxy(cfg)
+        import os
+        old_http = os.environ.get("HTTP_PROXY", "")
+        old_https = os.environ.get("HTTPS_PROXY", "")
+        old_socks = os.environ.get("SOCKS_PROXY", "")
+        
+        os.environ["HTTP_PROXY"] = proxy
+        os.environ["HTTPS_PROXY"] = proxy
+        os.environ["SOCKS_PROXY"] = proxy
+        
         flow = suite.replay(str(args.get("method") or "GET"),
-                            str(args.get("url") or ""),
-                            dict(args.get("headers") or {}),
-                            str(args.get("body") or ""))
-    except Exception as e:  # noqa: BLE001
+                                str(args.get("url") or ""),
+                                dict(args.get("headers") or {}),
+                                str(args.get("body") or ""))
+        
+        # Restore old environment
+        os.environ["HTTP_PROXY"] = old_http
+        os.environ["HTTPS_PROXY"] = old_https
+        os.environ["SOCKS_PROXY"] = old_socks
+    except Exception as e:  # argparse: BLE001
         return ToolResult(f"repeater failed: {type(e).__name__}: {e}",
                           is_error=True)
     return ToolResult(
         f"{flow.status} {flow.url}\n\n{flow.response_text()}",
-        meta={"flow": flow.id, "status": flow.status})
-
+        meta={"flow": flow.id, "status": flow.status, "proxy": proxy})
 
 def _tool_suite_intruder(args: dict, cfg) -> ToolResult:
     suite = _suite(cfg)
@@ -2735,5 +2820,41 @@ def summarise_call(name: str, args: dict, cfg, max_len: int = 70) -> str:
         first = next((str(v) for v in (args or {}).values() if str(v).strip()), "")
         if first:
             label = f"{label} {first}"
-        return label if len(label) <= max_len else label[: max_len - 1] + "…"
     return shlex.quote(str(args))[:max_len]
+
+_DISPATCH = {
+    "bash": _tool_bash,
+    "read_file": _tool_read_file,
+    "write_file": _tool_write_file,
+    "edit_file": _tool_edit_file,
+    "glob": _tool_glob,
+    "grep": _tool_grep,
+    "list_dir": _tool_list_dir,
+    "search_web": _tool_web_search,
+    "web_fetch": _tool_web_fetch,
+    "browse": _tool_browse,
+    "view_image": _tool_view_image,
+    "draw_image": _tool_draw_image,
+    "suite_history": _tool_suite_history,
+    "suite_flow": _tool_suite_flow,
+    "suite_repeater": _tool_suite_repeater,
+    "suite_intruder": _tool_suite_intruder,
+    "suite_crawl": _tool_suite_crawl,
+    "suite_urls": _tool_suite_urls,
+    "suite_seed": _tool_suite_seed,
+    "suite_intercept": _tool_suite_intercept,
+    "show_image": _tool_show_image,
+    "watch_video": _tool_watch_video,
+    "generate_image": _tool_generate_image,
+    "report_finding": _tool_report_finding,
+    "hunt_findings": _tool_hunt_findings,
+    "agent_peers": _tool_agent_peers,
+    "agent_send": _tool_agent_send,
+    "agent_inbox": _tool_agent_inbox,
+    "ldxhub_structflow": _tool_ldxhub_structflow,
+    "ldxhub_analyze": _tool_ldxhub_analyze,
+    "ldxhub_extract": _tool_ldxhub_extract,
+    "ldxhub_convert": _tool_ldxhub_convert,
+    "ldxhub_refine": _tool_ldxhub_refine,
+    "ldxhub_list": _tool_ldxhub_list,
+}
