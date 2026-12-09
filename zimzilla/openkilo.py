@@ -26,7 +26,7 @@ HOST = "api.kilo.ai"
 DEFAULT_BASE_URL = "https://api.kilo.ai/api/openrouter"
 MODELS_URL = f"{DEFAULT_BASE_URL}/models"
 ANONYMOUS_TOKEN = "anonymous"
-DEFAULT_MODEL = "qwen/qwen3-coder:free"
+DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl:free"
 
 # Free models documented by OpenKilo.  Kilo's live catalogue can add or remove
 # entries at any time, so callers should prefer fetch_models() when practical.

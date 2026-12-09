@@ -3,9 +3,9 @@
 A plain ``GET`` returns the HTML a server sent, which on YouTube, TikTok,
 Instagram or Facebook is a JavaScript shell with none of the content in it.
 ``web_fetch`` can therefore tell you a page exists and nothing about what is on
-it. This module opens the page in a real Chromium, waits for the JavaScript to
-draw it, scrolls (which is what loads comments and lazy thumbnails), captures
-the screen, and reads the rendered DOM back out:
+it. This module opens the page in Obscura, waits for the JavaScript to draw it,
+scrolls (which is what loads comments and lazy thumbnails), captures the screen,
+and reads the rendered DOM back out:
 
 * the visible text, headings and meta tags,
 * every image, video, GIF and thumbnail with its URL and dimensions,
@@ -15,12 +15,12 @@ the screen, and reads the rendered DOM back out:
 * a viewport screenshot and a full-page screenshot, saved where the operator
   can open them and attached to the model's next request.
 
-The browser is Playwright's Chromium. A bundled browser is used when one is
-installed (``playwright install chromium``); otherwise the system Chromium is
-launched directly, which is what makes the feature work on a machine that
-already has a browser and no Playwright download. Both are optional at import
-time: a harness without them reports the install line instead of failing to
-start.
+Obscura is Scavenger's default browser engine. It is a Rust headless browser
+with a Chrome DevTools Protocol endpoint; Playwright is retained only as the
+Python CDP client. The installer places a pinned, render-and-stealth Obscura
+release under ``~/.zimzilla/obscura/bin``. A system or Playwright Chromium is a
+compatibility fallback when Obscura has not been installed, and can be forced
+with ``SCAVENGER_BROWSER=chromium``.
 
 Nothing here fetches a page for its own sake. The caller (a tool or a command)
 is responsible for the scope guard, and :func:`normalise_url` accepts only
@@ -36,6 +36,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -72,6 +73,12 @@ THUMB_BYTES = 6_000_000
 
 #: Timeout for one navigation, in milliseconds.
 NAV_TIMEOUT = 45_000
+
+#: Obscura is external rather than vendored: the installer downloads this
+#: pinned release from the Apache-2.0 upstream and records it beside the binary.
+OBSCURA_REPOSITORY = "https://github.com/h4ckf0r0day/obscura"
+OBSCURA_VERSION = "v0.2.8"
+OBSCURA_START_TIMEOUT = 20.0
 
 
 class BrowserError(Exception):
@@ -121,6 +128,7 @@ class Capture:
 
     url: str
     final_url: str = ""
+    engine: str = ""
     title: str = ""
     description: str = ""
     site: str = ""
@@ -163,6 +171,8 @@ class Capture:
         out: list[str] = []
         out.append(f"PAGE: {self.title or '(no title)'}")
         out.append(f"URL: {self.final_url or self.url}")
+        if self.engine:
+            out.append(f"BROWSER: {self.engine}")
         if self.site:
             out.append(f"SITE: {self.site}")
         if self.gated:
@@ -241,13 +251,12 @@ def normalise_url(url: str) -> str:
     return urllib.parse.urlunsplit(parsed)
 
 
-def _launch_browser(playwright):
-    """Start Chromium, falling back to the system binary.
+def _launch_chromium(playwright):
+    """Start the compatibility Chromium backend.
 
-    The bundled browser is preferred because it matches the driver; a machine
-    that has Chromium but has never run ``playwright install`` is the common
-    case here, and launching it directly is what keeps the feature working
-    there.
+    Obscura is preferred by :func:`_browser_session`. The bundled Chromium is
+    the first fallback because it matches the Playwright driver; a system
+    browser is the last fallback for older Scavenger installations.
     """
     headless = os.environ.get("ZIMZILLA_BROWSER_HEADED") not in ("1", "true", "yes")
     args = [
@@ -285,6 +294,219 @@ def _system_chromium() -> str | None:
         if found:
             return found
     return None
+
+
+def _truthy(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def obscura_binary() -> str | None:
+    """Return the Obscura executable Scavenger should use, if installed."""
+    for name in ("SCAVENGER_OBSCURA", "OBSCURA_BIN"):
+        value = (os.environ.get(name) or "").strip()
+        if value:
+            path = Path(value).expanduser()
+            return str(path) if path.is_file() and os.access(path, os.X_OK) else None
+
+    home = Path(os.environ.get("ZIMZILLA_HOME") or (Path.home() / ".zimzilla"))
+    installed = home / "obscura" / "bin" / ("obscura.exe" if os.name == "nt" else "obscura")
+    if installed.is_file() and os.access(installed, os.X_OK):
+        return str(installed)
+    return shutil.which("obscura")
+
+
+def _obscura_stealth_enabled() -> bool:
+    return os.environ.get("SCAVENGER_OBSCURA_STEALTH", "1").strip().lower() \
+        not in {"0", "false", "no", "off"}
+
+
+def browser_engine() -> str:
+    """Describe the engine a new capture will use without starting it."""
+    requested = (os.environ.get("SCAVENGER_BROWSER") or "").strip().lower()
+    if requested == "chromium":
+        return "Chromium (forced compatibility backend)"
+    if obscura_binary():
+        profile = "stealth" if _obscura_stealth_enabled() else "standard"
+        return f"Obscura (CDP, {profile})"
+    if requested == "obscura":
+        return "Obscura (required but not installed)"
+    return "Chromium fallback (Obscura is not installed)"
+
+
+def _obscura_command(binary: str, ready_file: Path) -> list[str]:
+    """Build the loopback-only Obscura CDP command used for one capture."""
+    cmd = [binary]
+    if _obscura_stealth_enabled():
+        cmd.append("--stealth")
+    # Obscura's built-in profile keeps its UA, navigator values and TLS
+    # fingerprint coherent. Only override it when an operator explicitly asks.
+    user_agent = (os.environ.get("SCAVENGER_BROWSER_USER_AGENT") or "").strip()
+    if user_agent:
+        cmd += ["--user-agent", user_agent]
+    if _truthy(os.environ.get("SCAVENGER_OBSCURA_ALLOW_PRIVATE")):
+        cmd.append("--allow-private-network")
+    cmd += [
+        "serve", "--quiet", "--host", "127.0.0.1", "--port", "0",
+        "--workers", "1", "--max-connections", "1",
+        "--ready-file", str(ready_file),
+    ]
+    return cmd
+
+
+def _obscura_environment() -> dict[str, str]:
+    """Return Obscura's environment, keeping proxy credentials out of argv."""
+    env = dict(os.environ)
+    proxy = (os.environ.get("SCAVENGER_BROWSER_PROXY") or "").strip()
+    if proxy:
+        # Obscura documents OBSCURA_PROXY for `serve`. Unlike --proxy, an
+        # authenticated URL here is not exposed in ps or /proc/*/cmdline.
+        env["OBSCURA_PROXY"] = proxy
+    return env
+
+
+def _wait_obscura_ready(process: subprocess.Popen, ready_file: Path,
+                         timeout: float = OBSCURA_START_TIMEOUT) -> str:
+    """Wait for Obscura's atomic ready file and return its CDP WebSocket URL."""
+    deadline = time.monotonic() + max(0.1, timeout)
+    last_error = ""
+    while time.monotonic() < deadline:
+        try:
+            ready = json.loads(ready_file.read_text(encoding="utf-8"))
+            host = str(ready.get("host") or "")
+            port = int(ready.get("port") or 0)
+            path = str(ready.get("websocket_path") or "")
+            if host != "127.0.0.1":
+                raise BrowserError(
+                    f"Obscura published an unexpected CDP address: {host!r}")
+            if not (0 < port < 65536) or path != "/devtools/browser":
+                raise ValueError("invalid port or websocket path")
+            return f"ws://{host}:{port}{path}"
+        except FileNotFoundError:
+            pass
+        except BrowserError:
+            raise
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            last_error = str(exc)
+
+        code = process.poll()
+        if code is not None:
+            detail = ""
+            try:
+                detail = (process.stderr.read() if process.stderr else "").strip()
+            except (OSError, AttributeError):
+                pass
+            suffix = f": {detail[-500:]}" if detail else ""
+            raise BrowserError(f"Obscura exited during startup ({code}){suffix}")
+        time.sleep(0.02)
+    suffix = f" ({last_error})" if last_error else ""
+    raise BrowserError(f"Obscura did not become ready within {timeout:g}s{suffix}")
+
+
+def _stop_obscura(process: subprocess.Popen) -> None:
+    if process.poll() is not None:
+        return
+    try:
+        process.terminate()
+        process.wait(timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        try:
+            process.kill()
+            process.wait(timeout=2)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+
+@contextmanager
+def _browser_session(playwright):
+    """Yield ``(browser, engine)``, preferring a private Obscura CDP server."""
+    requested = (os.environ.get("SCAVENGER_BROWSER") or "").strip().lower()
+    if requested not in {"", "auto", "obscura", "chromium"}:
+        raise BrowserError(
+            "SCAVENGER_BROWSER must be obscura, chromium, or auto")
+
+    binary = None if requested == "chromium" else obscura_binary()
+    if binary:
+        with tempfile.TemporaryDirectory(prefix="scavenger-obscura-") as td:
+            ready_file = Path(td) / "ready.json"
+            try:
+                process = subprocess.Popen(
+                    _obscura_command(binary, ready_file),
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    env=_obscura_environment(),
+                    start_new_session=True,
+                )
+            except OSError as exc:
+                raise BrowserError(f"could not start Obscura ({binary}): {exc}") from exc
+            browser = None
+            try:
+                endpoint = _wait_obscura_ready(process, ready_file)
+                browser = playwright.chromium.connect_over_cdp(
+                    endpoint, timeout=int(OBSCURA_START_TIMEOUT * 1000))
+                yield browser, "Obscura"
+            except BrowserError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                raise BrowserError(f"could not connect to Obscura CDP: {exc}") from exc
+            finally:
+                if browser is not None:
+                    try:
+                        browser.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+                _stop_obscura(process)
+        return
+
+    if requested == "obscura":
+        raise BrowserError(
+            "Obscura is not installed — run `packaging/install-obscura`, "
+            "set SCAVENGER_OBSCURA=/path/to/obscura, or choose "
+            "SCAVENGER_BROWSER=chromium")
+
+    browser = _launch_chromium(playwright)
+    try:
+        yield browser, "Chromium fallback"
+    finally:
+        try:
+            browser.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _browser_context(browser, engine: str, *, viewport: dict | None = None,
+                     drawing: bool = False):
+    """Create a page while respecting Obscura's single default CDP context."""
+    viewport = viewport or VIEWPORT
+    if engine == "Obscura":
+        contexts = list(browser.contexts)
+        context = contexts[0] if contexts else browser.new_context()
+        page = context.new_page()
+        try:
+            page.set_viewport_size(viewport)
+        except Exception:  # noqa: BLE001 - older Obscura builds may ignore it
+            pass
+        try:
+            page.emulate_media(color_scheme="light")
+        except Exception:  # noqa: BLE001
+            pass
+        return context, page
+
+    if drawing:
+        context = browser.new_context(
+            viewport=viewport, device_scale_factor=1, color_scheme="light")
+    else:
+        context = browser.new_context(
+            viewport=viewport,
+            user_agent=USER_AGENT,
+            locale="en-US",
+            color_scheme="light",
+            ignore_https_errors=False,
+        )
+        context.add_init_script(
+            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
+    return context, context.new_page()
 
 
 def _cookies(path: Path | None) -> list[dict]:
@@ -716,17 +938,10 @@ def capture(
     started = time.monotonic()
 
     with sync_playwright() as p:
-        browser = _launch_browser(p)
-        try:
-            context = browser.new_context(
-                viewport=VIEWPORT,
-                user_agent=USER_AGENT,
-                locale="en-US",
-                color_scheme="light",
-                ignore_https_errors=False,
-            )
-            context.add_init_script(
-                "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
+        with _browser_session(p) as (browser, engine):
+            cap.engine = engine
+            cap.notes.append(f"browser: {engine}")
+            context, page = _browser_context(browser, engine, viewport=VIEWPORT)
             jar = _cookies(cookies)
             if jar:
                 try:
@@ -734,7 +949,6 @@ def capture(
                     cap.notes.append(f"{len(jar)} cookie(s) loaded")
                 except Exception as e:  # noqa: BLE001
                     cap.notes.append(f"cookies rejected: {e}")
-            page = context.new_page()
             page.on("console", lambda msg: console.append(msg.text)
                     if getattr(msg, "type", "") == "error" else None)
             page.on("pageerror", lambda exc: console.append(str(exc)))
@@ -881,11 +1095,6 @@ def capture(
                     cap.attachments.append(got)
             cap.console = console[:20]
             cap.notes.append(f"rendered in {time.monotonic() - started:.1f}s")
-        finally:
-            try:
-                browser.close()
-            except Exception:  # noqa: BLE001
-                pass
     return cap
 
 
@@ -910,14 +1119,10 @@ def render_markup(markup: str, out: str | Path, *, width: int = 1024,
     width = max(16, min(int(width), 4096))
     height = max(16, min(int(height), 4096))
     with sync_playwright() as p:
-        browser = _launch_browser(p)
-        try:
-            context = browser.new_context(
-                viewport={"width": width, "height": height},
-                device_scale_factor=1,
-                color_scheme="light",
-            )
-            page = context.new_page()
+        with _browser_session(p) as (browser, engine):
+            context, page = _browser_context(
+                browser, engine,
+                viewport={"width": width, "height": height}, drawing=True)
 
             def _allow(route):
                 url = route.request.url
@@ -944,11 +1149,6 @@ def render_markup(markup: str, out: str | Path, *, width: int = 1024,
                 path=str(out), full_page=False, animations="disabled",
                 caret="hide", omit_background=bool(transparent),
             )
-        finally:
-            try:
-                browser.close()
-            except Exception:  # noqa: BLE001
-                pass
     return out
 
 

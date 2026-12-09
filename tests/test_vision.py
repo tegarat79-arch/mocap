@@ -201,6 +201,8 @@ def test_browser(tmp: Path, url: str) -> None:
     cap = browser.capture(url, outdir, scroll=0, wait_ms=100,
                           full_page=False, load_more=False)
     check("browser: the page renders", cap.ok, cap.error)
+    check("browser: the selected engine is reported",
+          cap.engine in {"Obscura", "Chromium fallback"}, cap.engine)
     check("browser: the title is read", cap.title == "Vision Fixture Page", cap.title)
     check("browser: the description is read",
           "vision test" in (cap.description or "").lower(), cap.description)
@@ -258,7 +260,7 @@ def test_tools(tmp: Path, url: str) -> None:
         check("tools: view_image reads the state-dir evidence", False,
               "no screenshot returned")
 
-    # A denied host is refused before Chromium opens.
+    # A denied host is refused before the browser opens.
     deny = tmp / "out-of-scope.yaml"
     deny.write_text("domain:\n  - blocked.example\n", encoding="utf-8")
     cfg._scope = Scope.load(None, deny)

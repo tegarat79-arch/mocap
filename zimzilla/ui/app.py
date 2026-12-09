@@ -995,7 +995,7 @@ HELP_GROUPS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
         ("/models", "free models of an upstream — /models [source]"),
     ]),
     ("recon", "RECON", "open-source intelligence and exposure", [
-        ("/see <url> [question]", "open a page in a real browser — screenshots, video, comments"),
+        ("/see <url> [question]", "open a page in Obscura — screenshots, video, comments"),
         ("/osint [kind] <target>", "open-source recon — email, phone, socials"),
         ("/osint-tree [kind|path]", "re-show a finished recon as a result tree"),
         ("/leadgen <niche> <location>", "passive local lead gen — audit, drafts, never sends"),
@@ -8770,7 +8770,8 @@ class ZimZillaApp(App):
         bar = self._status_bar()
         if bar is not None:
             bar.set_activity(f"seeing {host}", busy=True)
-        self._sys_line(f"opening {clean} in a headless browser…")
+        self._sys_line(
+            f"opening {clean} in {browser_mod.browser_engine()}…")
         self._see_worker(clean, question)
 
     @work(exclusive=True, thread=True, group="see")
@@ -12554,7 +12555,7 @@ class ZimZillaApp(App):
             ("/connect", "generate an MCP bridge for an app — Kdenlive, desktop apps",
              "connect"),
             ("/team", "fan the task out across parallel agents", "team"),
-            ("/see", "open a page in a real browser — screenshots, video, comments",
+            ("/see", "open a page in Obscura — screenshots, video, comments",
              "see"),
             ("/osint", "open-source recon on a target", "osint"),
             ("/osint-tree", "re-show a finished recon as a result tree", "osint"),

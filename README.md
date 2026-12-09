@@ -137,7 +137,7 @@ alone — they are content, not chrome.
 
 <img src="docs/screenshots/15-image-pane.png" alt="the resizable image pane showing a locally drawn SCAVENGER logo" width="880">
 
-*<b>Images without an image API.</b> The model writes SVG/HTML, Chromium renders it, and the image pane shows the result.*
+*<b>Images without an image API.</b> The model writes SVG/HTML, Obscura renders it, and the image pane shows the result.*
 
 ### The specialist surfaces
 
@@ -285,7 +285,7 @@ local edits stopped the update instead of reporting success either way.
 The installer finishes by running `./setup.sh`, which configures **OpenKilo as
 the default provider** without asking you anything. It writes
 `~/.zimzilla/openkilo/source` (mode 600) with Kilo Gateway's documented
-`anonymous` free-access marker and selects `qwen/qwen3-coder:free`. This is not
+`anonymous` free-access marker and selects `nvidia/nemotron-3.5-super-vl:free`. This is not
 a secret and it unlocks only the free model catalog. The live list is available
 with `/models openkilo`; switch back at any time with `/zim-openkilo`.
 
@@ -353,10 +353,11 @@ package and drops a `scavenger` command into your venv's `bin/`. The launcher
 uses the checkout's `.venv` when it exists, then an activated `$VIRTUAL_ENV`,
 then `python3` on `PATH` — so a venv of your own works too.
 
-The visual browser (`/see`, `browse`, `watch_video`) needs its Chromium
-separately: `python -m playwright install chromium`. A machine with Chromium
-already on `PATH` does not need that line — the harness launches the system
-binary when Playwright's bundled browser is absent.
+The visual browser (`/see`, `browse`, `watch_video`) is **Obscura**. The normal
+installer downloads Scavenger's pinned render + stealth build. For a source
+checkout, install it once with `./packaging/install-obscura`; Playwright remains
+the Python CDP client, so no Chromium download is needed. A bundled or system
+Chromium remains a compatibility fallback.
 
 `requirements.txt` covers the **harness** only, and that is all the default
 route needs: OpenKilo is reached directly over Kilo Gateway's OpenRouter-
@@ -366,18 +367,18 @@ proxy files, and if you choose to use that hop you install `litellm[proxy]`
 yourself — it cannot share this environment (`litellm[proxy]` requires
 `rich<14.0` while textual 8.x requires `rich>=14.2`, an unsatisfiable pair).
 
-`zimzilla` reads its credentials from the environment. The launcher sources the
+Scavenger reads its credentials from the environment. The launcher sources the
 profile `./setup.sh` wrote before the harness starts, so a normal launch needs
 nothing exported by hand.
 
-Out of the box it runs **`qwen/qwen3-coder:free`** through OpenKilo/Kilo
+Out of the box it runs **`nvidia/nemotron-3.5-super-vl:free`** through OpenKilo/Kilo
 Gateway with the `anonymous` access marker. Switch any time with `/model`, list
 the live zero-priced tool-capable catalog with `/models openkilo`, or override
 before launch:
 
 ```bash
 scavenger -m z-ai/glm-5:free        # this run only
-OPENAI_MODEL=qwen/qwen3-coder:free zimzilla
+OPENAI_MODEL=nvidia/nemotron-3.5-super-vl:free scavenger
 ```
 
 The TypeScript `openkilo` package is an OpenCode plugin, so Scavenger does not
@@ -2448,12 +2449,13 @@ and a file you half-remember is three characters away.
 
 ## Seeing the web
 
-`/see <url> [question]` opens a page in a real headless Chromium, waits for its
-JavaScript, scrolls it (which is what loads comments and lazy thumbnails),
-captures a viewport and a full-page screenshot, reads the rendered DOM, and
-hands all of that to the model as one turn. The screenshots are **attached to
-the conversation**, not described to it — the model can see the page and read
-it at the same time.
+`/see <url> [question]` opens a page in **Obscura**, Scavenger's Rust headless
+browser, over a private loopback Chrome DevTools Protocol connection. Obscura
+runs JavaScript through V8 without starting Chromium, uses its render + stealth
+build, scrolls the page to load comments and lazy thumbnails, captures viewport
+and full-page screenshots, and exposes the rendered DOM. The screenshots are
+**attached to the conversation**, not described to it — the model can see the
+page and read it at the same time.
 
 ```
 /see https://www.youtube.com/watch?v=dQw4w9WgXcQ
@@ -2476,13 +2478,13 @@ conversation can go deeper on its own:
 | `view_image` | Look at an image file — a screenshot the browser just took, a downloaded thumbnail, a diagram. For an animated GIF, `frames=N` attaches stills spread through it. |
 | `watch_video` | The moving-picture half: real title, channel, duration, views, description and caption languages via `yt-dlp`, the thumbnail, and `frames` stills sampled from the opening seconds (`start`/`duration` to look elsewhere). |
 
-**Seeing needs a vision-capable model.** The default Logfare route was measured
-on 2026-11-11: `gemma-4-31b-it` read a test image correctly, and so did
-`qwen-3.8-27b`, `glm-5.3-flash` and `deepseek-v4.1-flash-1017`; Gemini's
-`gemini-flash-lite-latest` did too. If the active route is text-only, the first
-request that carries an image comes back 400 — the harness then drops every
-image, says so in the transcript, and retries with the page text. The read still
-works; the picture does not.
+**Seeing needs a vision-capable model.** Scavenger now defaults to
+`nvidia/nemotron-3.5-super-vl:free` through OpenKilo: the free multimodal
+Nemotron route is the natural partner for Obscura screenshots and advertises a
+1M context window. If a selected route is text-only, the first request that
+carries an image may come back 400 — the harness then drops every image, says so
+in the transcript, and retries with the page text. The read still works; the
+picture does not.
 
 **How the pictures travel.** An image is stored in the conversation as a path
 and read at request time, so sessions stay small and a screenshot is always the
@@ -2506,29 +2508,61 @@ you see, export cookies once — a Playwright storage-state JSON file
 guesses a credential.
 
 **Scope and limits.** A URL whose host is in `out-of-scope.yaml` is refused
-*before* Chromium opens. The browser is read-only: it does not post, like,
-follow, purchase or log in. It does not bypass a CAPTCHA, a paywall or DRM, and
-a site that refuses a headless browser is reported as refusing it. Screenshots
-are capped at 4200px tall and six attachments per capture; a page that is
-nothing but a 40,000px feed is summarised from its top screens and its text.
+*before* Obscura opens. Obscura also blocks loopback, RFC1918 and link-local
+navigation by default. For an explicitly authorized internal assessment, set
+`SCAVENGER_OBSCURA_ALLOW_PRIVATE=1`; the initial URL still passes Scavenger's
+allow/deny scope guard first. This opt-in relaxes Obscura's network gate, so the
+operator remains responsible for tightly scoping internal targets. The capture
+path does not post, like, follow, purchase or log in. It does not bypass a
+CAPTCHA, paywall or DRM, and a site that refuses a headless browser is reported
+as refusing it. Screenshots are capped at 4200px tall and six attachments per
+capture.
 
-**Install.** The Python package is in `requirements.txt`; the browser binary is
-a separate download:
+Obscura is deliberately lighter than Chromium. Its supported CDP workflows
+cover navigation, JavaScript/DOM interaction, cookies, request interception,
+text extraction and screenshots—the operations Scavenger uses—but it does not
+promise every Chromium API. Native media playback/codecs, service workers,
+WebGL 2, some Web APIs/CSS, Selenium and long-tail CDP behavior can differ or be
+absent. Force `SCAVENGER_BROWSER=chromium` when a target depends on one of those
+features.
+
+**Install and selection.** `install.sh` attempts to download the pinned Obscura
+`v0.2.8` render + stealth archive from
+`h4ckf0r0day/obscura`, verifies its upstream SHA-256 manifest, and installs both
+binaries under `~/.zimzilla/obscura/bin`. For a source checkout:
 
 ```bash
-python -m playwright install chromium
+./packaging/install-obscura
 ```
 
-A machine that already has Chromium does not need that line — `browser.py`
-launches the system binary when Playwright's bundled one is absent, which is
-what makes `/see` work out of the box here.
+Useful controls:
+
+```bash
+SCAVENGER_BROWSER=obscura scavenger             # require Obscura; fail if absent
+SCAVENGER_BROWSER=chromium scavenger             # force compatibility fallback
+SCAVENGER_BROWSER_PROXY=http://127.0.0.1:8080 scavenger
+SCAVENGER_OBSCURA_ALLOW_PRIVATE=1 scavenger      # authorized internal targets
+SCAVENGER_BROWSER_USER_AGENT='Assessment Browser/1' scavenger  # explicit override
+```
+
+Proxy URLs are passed through Obscura's environment rather than its command
+line, so embedded proxy credentials do not appear in `ps` or
+`/proc/*/cmdline`. By default Scavenger does not override Obscura's User-Agent:
+that preserves the browser's internally consistent User-Agent, navigator and
+TLS profile. `OBSCURA_TIMEZONE`, `OBSCURA_GEOLOCATION` and `OBSCURA_PROFILE`
+remain available when an authorized assessment needs an exit-region-matched
+identity.
+
+The CDP server binds to `127.0.0.1`, asks the OS for an ephemeral port, permits
+one connection, and is terminated after each capture. If Obscura is absent and
+was not explicitly required, Scavenger falls back to Playwright/system Chromium.
 
 ---
 
 ## Drawing images without an image model
 
 Every model can make an image, including a text-only one. `draw_image` takes
-**SVG or HTML/CSS authored by the model**, renders it in Chromium, and saves a
+**SVG or HTML/CSS authored by the model**, renders it in Obscura, and saves a
 PNG:
 
 ```text
@@ -3844,7 +3878,7 @@ zimzilla/                     the package
   tools.py                    the tool layer — schemas, previews, dispatch
   sandbox.py                  opt-in filesystem jail (--sandbox)
   images.py                   image attachments — read, fit, hand to either protocol
-  browser.py                  /see, browse, watch_video — Chromium, screenshots, frames
+  browser.py                  /see, browse, watch_video — Obscura, screenshots, frames
   ui/imageview.py             the image pane's half-block/pixel renderer
   voice.py                    launch greeting and idle recap (Edge TTS / mpv)
   memory.py                   local operator facts — name, likes, preferences
@@ -3918,6 +3952,7 @@ python tests/test_payload.py       # /payload — the table, the argv, the traps
 python tests/test_inferx.py        # /inferx-* — the key-gated catalog, the tenant allowance, the wiring
 python tests/test_inferbase.py     # /inferbase-* — the price band, the two routes, the wiring
 python tests/test_vision.py        # /see, browse, view_image — images, browser, screenshots
+python -m pytest tests/test_obscura.py  # Obscura CDP startup, isolation, installer matrix
 python tests/test_respan.py        # /zim-respan — free-only catalogue, profile, activation state
 python tests/test_numes.py         # /zim-numes — free-only catalogue, profile, key-gated probe
 python tests/test_crownllm.py      # /zim-crownllm — :free-only catalogue, profile, paid ids excluded

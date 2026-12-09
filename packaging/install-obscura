@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# Install Scavenger's pinned Obscura browser without vendoring a 70+ MB binary.
+# Upstream: https://github.com/h4ckf0r0day/obscura (Apache-2.0)
+
+set -euo pipefail
+
+VERSION="${SCAVENGER_OBSCURA_VERSION:-v0.2.8}"
+ZIMZILLA_HOME="${ZIMZILLA_HOME:-$HOME/.zimzilla}"
+BIN_DIR="${SCAVENGER_OBSCURA_INSTALL_DIR:-$ZIMZILLA_HOME/obscura/bin}"
+REPOSITORY="https://github.com/h4ckf0r0day/obscura"
+FORCE=0
+MODE="install"
+
+for arg in "$@"; do
+  case "$arg" in
+    --force) FORCE=1 ;;
+    --check) MODE="check" ;;
+    --print-asset) MODE="asset" ;;
+    -h|--help)
+      cat <<'EOF'
+usage: packaging/install-obscura [--force|--check|--print-asset]
+
+Downloads Scavenger's pinned render + stealth Obscura release, verifies the
+release SHA-256 manifest, and installs obscura plus obscura-worker under
+~/.zimzilla/obscura/bin. Environment overrides:
+
+  SCAVENGER_OBSCURA_VERSION       release tag (default v0.2.8)
+  SCAVENGER_OBSCURA_INSTALL_DIR   destination directory
+  SCAVENGER_OBSCURA_OS            linux or macos (testing/cross-install)
+  SCAVENGER_OBSCURA_ARCH          x86_64 or aarch64 (testing/cross-install)
+EOF
+      exit 0
+      ;;
+    *) printf 'install-obscura: unknown option: %s\n' "$arg" >&2; exit 2 ;;
+  esac
+done
+
+case "${SCAVENGER_OBSCURA_OS:-$(uname -s)}" in
+  Linux|linux) OS_NAME="linux" ;;
+  Darwin|darwin|macOS|macos) OS_NAME="macos" ;;
+  *)
+    printf 'install-obscura: unsupported OS (Linux and macOS are supported)\n' >&2
+    exit 2
+    ;;
+esac
+
+case "${SCAVENGER_OBSCURA_ARCH:-$(uname -m)}" in
+  x86_64|amd64) ARCH_NAME="x86_64" ;;
+  aarch64|arm64) ARCH_NAME="aarch64" ;;
+  *)
+    printf 'install-obscura: unsupported architecture (x86_64 and aarch64 are supported)\n' >&2
+    exit 2
+    ;;
+esac
+
+ASSET="obscura-${ARCH_NAME}-${OS_NAME}-stealth.tar.gz"
+BASE_URL="$REPOSITORY/releases/download/$VERSION"
+
+if [[ "$MODE" == "asset" ]]; then
+  printf '%s\n' "$ASSET"
+  exit 0
+fi
+
+if [[ "$MODE" == "check" ]]; then
+  if [[ -x "$BIN_DIR/obscura" && -x "$BIN_DIR/obscura-worker" ]]; then
+    "$BIN_DIR/obscura" --version
+    exit 0
+  fi
+  printf 'Obscura is not completely installed under %s\n' "$BIN_DIR" >&2
+  exit 1
+fi
+
+if [[ $FORCE -eq 0 && -x "$BIN_DIR/obscura" \
+      && -x "$BIN_DIR/obscura-worker" \
+      && -f "$BIN_DIR/.scavenger-obscura-version" \
+      && "$(cat "$BIN_DIR/.scavenger-obscura-version")" == "$VERSION" ]]; then
+  if "$BIN_DIR/obscura" --version >/dev/null 2>&1; then
+    printf 'Obscura %s is already installed at %s\n' "$VERSION" "$BIN_DIR/obscura"
+    exit 0
+  fi
+fi
+
+fetch() {
+  local url="$1" dest="$2"
+  if command -v curl >/dev/null 2>&1; then
+    curl --fail --location --silent --show-error --retry 3 \
+      --connect-timeout 20 --output "$dest" "$url"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q --tries=3 --timeout=20 -O "$dest" "$url"
+  else
+    printf 'install-obscura: curl or wget is required\n' >&2
+    return 1
+  fi
+}
+
+hash_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}'
+  else
+    printf 'install-obscura: sha256sum or shasum is required\n' >&2
+    return 1
+  fi
+}
+
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/scavenger-obscura.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+ARCHIVE="$TMP/$ASSET"
+SUMS="$TMP/SHA256SUMS"
+STAGE="$TMP/stage"
+mkdir -p "$STAGE"
+
+printf 'Downloading Obscura %s (%s)…\n' "$VERSION" "$ASSET"
+fetch "$BASE_URL/$ASSET" "$ARCHIVE"
+fetch "$BASE_URL/SHA256SUMS" "$SUMS"
+
+EXPECTED="$(awk -v name="$ASSET" '$2 == name || $2 == "*" name {print $1; exit}' "$SUMS")"
+[[ -n "$EXPECTED" ]] || {
+  printf 'install-obscura: %s is absent from the upstream SHA256SUMS\n' "$ASSET" >&2
+  exit 1
+}
+ACTUAL="$(hash_file "$ARCHIVE")"
+[[ "$ACTUAL" == "$EXPECTED" ]] || {
+  printf 'install-obscura: SHA-256 mismatch for %s\n' "$ASSET" >&2
+  printf 'expected %s\nactual   %s\n' "$EXPECTED" "$ACTUAL" >&2
+  exit 1
+}
+
+MEMBERS="$(tar -tzf "$ARCHIVE")"
+while IFS= read -r member; do
+  case "$member" in
+    obscura|obscura-worker) ;;
+    *)
+      printf 'install-obscura: unsafe or unexpected archive member: %s\n' "$member" >&2
+      exit 1
+      ;;
+  esac
+done <<< "$MEMBERS"
+printf '%s\n' "$MEMBERS" | grep -Fxq obscura
+printf '%s\n' "$MEMBERS" | grep -Fxq obscura-worker
+
+tar -xzf "$ARCHIVE" -C "$STAGE"
+[[ -x "$STAGE/obscura" && -x "$STAGE/obscura-worker" \
+    && ! -L "$STAGE/obscura" && ! -L "$STAGE/obscura-worker" ]] || {
+  printf 'install-obscura: archive did not contain regular executable obscura binaries\n' >&2
+  exit 1
+}
+
+mkdir -p "$BIN_DIR"
+chmod 700 "$BIN_DIR" 2>/dev/null || true
+install -m 755 "$STAGE/obscura" "$BIN_DIR/obscura"
+install -m 755 "$STAGE/obscura-worker" "$BIN_DIR/obscura-worker"
+printf '%s' "$VERSION" > "$BIN_DIR/.scavenger-obscura-version"
+chmod 600 "$BIN_DIR/.scavenger-obscura-version" 2>/dev/null || true
+if command -v xattr >/dev/null 2>&1; then
+  xattr -d com.apple.quarantine "$BIN_DIR/obscura" "$BIN_DIR/obscura-worker" \
+    >/dev/null 2>&1 || true
+fi
+
+"$BIN_DIR/obscura" --version
+printf 'Installed Scavenger browser at %s\n' "$BIN_DIR/obscura"

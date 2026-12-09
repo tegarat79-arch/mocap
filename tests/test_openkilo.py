@@ -14,6 +14,8 @@ from zimzilla.config import Config, DEFAULT_BASE_URL, DEFAULT_MODEL
 def test_openkilo_is_the_default() -> None:
     assert DEFAULT_BASE_URL == openkilo.DEFAULT_BASE_URL
     assert DEFAULT_MODEL == openkilo.DEFAULT_MODEL
+    assert DEFAULT_MODEL == "nvidia/nemotron-3.5-super-vl:free"
+    assert openkilo.FALLBACK_MODELS[0] == DEFAULT_MODEL
     assert sources.active_key(DEFAULT_BASE_URL) == "openkilo"
     assert "openkilo" in sources.BUILTIN_KEYS
 

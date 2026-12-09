@@ -45,11 +45,11 @@ pypresence>=4.6
 # ffplay; /voice off and --no-voice disable it.
 edge-tts>=7.0
 
-# The visual browser (/see, browse, watch_video). Playwright drives a real
-# Chromium so a page's JavaScript has run before it is read; the browser binary
-# itself is installed separately (`python -m playwright install chromium`), and
-# `browser.py` falls back to a system chromium when it is not. The Python
-# package is small; the browser download is the part that is opt-in.
+# The visual browser (/see, browse, watch_video). Obscura is the default engine;
+# Playwright is its Python CDP client. install.sh downloads a pinned render +
+# stealth Obscura release, while browser.py retains bundled/system Chromium as
+# a compatibility fallback. No Playwright Chromium download is required when
+# Obscura is installed.
 playwright>=1.49
 
 # ZimSuite's intercepting proxy. It is a separate binary (mitmdump), not a
