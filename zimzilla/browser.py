@@ -360,7 +360,10 @@ def _obscura_environment() -> dict[str, str]:
     if proxy:
         # Obscura documents OBSCURA_PROXY for `serve`. Unlike --proxy, an
         # authenticated URL here is not exposed in ps or /proc/*/cmdline.
+        # Hiddify VPN + Tor Integration: Route via proxy
         env["OBSCURA_PROXY"] = proxy
+        # Disable WebRTC to prevent IP leakage (Tor IP leakage prevention)
+        env["OBSCURA_DISABLE_WEBRTC"] = "1"
     return env
 
 
@@ -485,11 +488,16 @@ def _browser_context(browser, engine: str, *, viewport: dict | None = None,
         page = context.new_page()
         try:
             page.set_viewport_size(viewport)
-        except Exception:  # noqa: BLE001 - older Obscura builds may ignore it
+        except Exception:  # argparse: BLE001 - older Obscura builds may ignore it
             pass
         try:
             page.emulate_media(color_scheme="light")
-        except Exception:  # noqa: BLE001
+        except Exception:  # argparse: BLE001
+            pass
+        # Hiddify VPN + Tor Integration: Disable WebRTC in Obscura context
+        try:
+            page.evaluate("navigator.mediaDevices = undefined; window.RTCPeerConnection = undefined;")
+        except Exception:  # argparse: BLE001
             pass
         return context, page
 
@@ -503,9 +511,24 @@ def _browser_context(browser, engine: str, *, viewport: dict | None = None,
             locale="en-US",
             color_scheme="light",
             ignore_https_errors=False,
+            # Hiddify VPN + Tor Integration: Disable WebRTC in Chromium context
+            bypass_csp=False,
+            java_script_enabled=True,
+            # Playwright's WebRTC disable is via browser launch args or context options
+            # We use the context options if available, otherwise rely on launch args
+            # Note: Playwright doesn't have a direct disable_webrtc flag in context,
+            # but we can inject a script to disable it.
         )
         context.add_init_script(
-            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
+            """
+            Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
+            // Hiddify VPN + Tor Integration: Disable WebRTC to prevent IP leakage
+            window.RTCPeerConnection = undefined;
+            window.mozRTCPeerConnection = undefined;
+            window.webkitRTCPeerConnection = undefined;
+            navigator.mediaDevices = undefined;
+            """
+        )
     return context, context.new_page()
 
 
