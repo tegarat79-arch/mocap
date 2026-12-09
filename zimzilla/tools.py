@@ -194,8 +194,8 @@ TOOL_SCHEMAS: list[dict] = [
         # read is harder to fool than one that can only do one.
         "name": "browse",
         "description": (
-            "Open a URL in a real headless Chromium and SEE it: the page is "
-            "rendered with its JavaScript, scrolled, and captured as "
+            "Open a URL in Scavenger's stealth Obscura browser and SEE it: "
+            "the page is rendered with its JavaScript, scrolled, and captured as "
             "screenshots that are attached to this conversation. Returns the "
             "visible text, headings, title, description, images, videos, GIFs, "
             "thumbnails, links and comments. Use it for YouTube, TikTok, "
@@ -274,7 +274,7 @@ TOOL_SCHEMAS: list[dict] = [
     },
     {
         # Local image creation, for every model. The model writes the drawing
-        # as SVG/HTML; Chromium lays it out; the screenshot is the image. No
+        # as SVG/HTML; Obscura lays it out; the screenshot is the image. No
         # image API, no key, no model that supports image output.
         "name": "draw_image",
         "description": (

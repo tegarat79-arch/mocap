@@ -374,7 +374,7 @@ fi
 if [[ -z "${ANTHROPIC_BASE_URL:-}" && -z "${OPENAI_BASE_URL:-}" ]]; then
   export OPENAI_BASE_URL="https://api.kilo.ai/api/openrouter"
   export OPENAI_API_KEY="${OPENAI_API_KEY:-anonymous}"
-  export OPENAI_MODEL="${OPENAI_MODEL:-qwen/qwen3-coder:free}"
+  export OPENAI_MODEL="${OPENAI_MODEL:-nvidia/nemotron-3.5-super-vl:free}"
   export ZIMZILLA_PROTOCOL="${ZIMZILLA_PROTOCOL:-openai}"
 fi
 

@@ -57,9 +57,10 @@ def base_env(home: Path) -> dict:
     env = dict(os.environ)
     env["HOME"] = str(home)
     env["XDG_DATA_HOME"] = str(home / ".local" / "share")
-    for var in ("VIRTUAL_ENV", "SCAVENGER_REPO", "ZIMZILLA_REPO",
-                "ZIMZILLA_ROOT", "ZIMZILLA_INSTALL_DIR", "ZIMZILLA_BIN_DIR",
-                "ZIMZILLA_SKIP_DEPS", "ZIMZILLA_SKIP_SETUP"):
+    for var in ("VIRTUAL_ENV", "SCAVENGER_REPO", "SCAVENGER_SKIP_OBSCURA",
+                "SCAVENGER_OBSCURA_INSTALL_DIR", "SCAVENGER_OBSCURA_VERSION",
+                "ZIMZILLA_REPO", "ZIMZILLA_ROOT", "ZIMZILLA_INSTALL_DIR",
+                "ZIMZILLA_BIN_DIR", "ZIMZILLA_SKIP_DEPS", "ZIMZILLA_SKIP_SETUP"):
         env.pop(var, None)
     return env
 
@@ -403,7 +404,7 @@ def test_launcher_starts_without_a_key_or_a_proxy(td: Path) -> None:
     check("launcher/noprofile: it starts on the OpenKilo default route",
           "OPENAI_BASE_URL=https://api.kilo.ai/api/openrouter" in env_text
           and "OPENAI_API_KEY=anonymous" in env_text
-          and "OPENAI_MODEL=qwen/qwen3-coder:free" in env_text,
+          and "OPENAI_MODEL=nvidia/nemotron-3.5-super-vl:free" in env_text,
           env_text[-500:])
 
 
@@ -523,6 +524,7 @@ def test_setup_installs_without_a_key_and_without_prompting(td: Path) -> None:
           openkilo_profile.is_file()
           and 'OPENAI_BASE_URL="https://api.kilo.ai/api/openrouter"' in openkilo_text
           and 'OPENAI_API_KEY="anonymous"' in openkilo_text
+          and 'OPENAI_MODEL="nvidia/nemotron-3.5-super-vl:free"' in openkilo_text
           and (zhome / "current-source").read_text().strip() == "openkilo",
           openkilo_text[:300])
     check("setup: the OpenKilo profile is mode 600",
@@ -530,6 +532,38 @@ def test_setup_installs_without_a_key_and_without_prompting(td: Path) -> None:
           and (openkilo_profile.stat().st_mode & 0o777) == 0o600,
           oct(openkilo_profile.stat().st_mode & 0o777)
           if openkilo_profile.is_file() else "missing")
+
+    # Upgrade the exact anonymous profile generated before Nemotron became the
+    # default. A paid key or any other model must remain an operator choice.
+    openkilo_profile.write_text(
+        'export OPENAI_BASE_URL="https://api.kilo.ai/api/openrouter"\n'
+        'export OPENAI_API_KEY="anonymous"\n'
+        'export OPENAI_MODEL="qwen/qwen3-coder:free"\n'
+        'export ZIMZILLA_PROTOCOL="openai"\n')
+    os.chmod(openkilo_profile, 0o600)
+    migrated = subprocess.run(
+        ["bash", str(checkout / "setup.sh")], cwd=str(checkout), env=env,
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+    migrated_text = openkilo_profile.read_text()
+    check("setup: migrates the old anonymous OpenKilo default to Nemotron",
+          migrated.returncode == 0
+          and 'OPENAI_MODEL="nvidia/nemotron-3.5-super-vl:free"' in migrated_text,
+          (migrated.stdout + migrated.stderr).strip()[-300:])
+    check("setup: backs up the previous OpenKilo profile",
+          (openkilo_profile.parent / "source.bak").is_file())
+
+    custom_text = (
+        'export OPENAI_BASE_URL="https://api.kilo.ai/api/openrouter"\n'
+        'export OPENAI_API_KEY="kilo_personal_token"\n'
+        'export OPENAI_MODEL="operator/chosen-model"\n'
+        'export ZIMZILLA_PROTOCOL="openai"\n')
+    openkilo_profile.write_text(custom_text)
+    subprocess.run(
+        ["bash", str(checkout / "setup.sh")], cwd=str(checkout), env=env,
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+    check("setup: preserves a custom OpenKilo credential and model",
+          openkilo_profile.read_text() == custom_text,
+          openkilo_profile.read_text())
 
     # A personal credential in the environment is still picked up.
     personal = td / "home-setup2"

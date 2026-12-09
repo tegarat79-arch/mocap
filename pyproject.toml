@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "scavenger"
 version = "1.1.0"
-description = "A private red-team agent built on ZimZilla, with OpenKilo as its default provider."
+description = "A private red-team agent with OpenKilo inference and an Obscura browser."
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=0.40",

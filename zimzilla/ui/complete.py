@@ -135,7 +135,7 @@ SLASH_COMMANDS: list[tuple[str, str]] = [
     ("/mcp", "connect MCP servers — their tools join the tool set"),
     ("/connect", "generate an MCP bridge for an app — Kdenlive, desktop apps"),
     ("/team", "fan the task out across parallel agents"),
-    ("/see", "open a page in a real browser — screenshots, video, comments"),
+    ("/see", "open a page in Obscura — screenshots, video, comments"),
     ("/osint", "open-source recon on a target"),
     ("/osint-tree", "re-show a finished recon as a result tree"),
     ("/leadgen", "local leads: passive audit + outreach drafts"),

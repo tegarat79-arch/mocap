@@ -2,7 +2,7 @@
 
 The import package remains ``zimzilla`` for upstream compatibility. Scavenger
 keeps the green-on-black streaming TUI, scoped tooling, and provider framework,
-with OpenKilo selected by default.
+with OpenKilo inference and the Obscura browser selected by default.
 """
 
 PRODUCT_NAME = "Scavenger"

@@ -27,7 +27,9 @@
 #                          (default ${XDG_DATA_HOME:-~/.local/share}/zimzilla)
 #   ZIMZILLA_BIN_DIR       where the `scavenger` launcher is written
 #                          (default ~/.local/bin)
-#   ZIMZILLA_SKIP_DEPS=1   lay the files down but do not build the venv
+#   ZIMZILLA_SKIP_DEPS=1   lay files down; skip the venv and Obscura download
+#   SCAVENGER_SKIP_OBSCURA=1
+#                          do not install the pinned Obscura browser
 #   ZIMZILLA_SKIP_SETUP=1  do not run setup.sh at the end
 #
 # This is meant to be run from a pipe (`curl … | bash`), where standard input
@@ -288,7 +290,19 @@ else
   fi
 fi
 
-# --- 3. the launcher on PATH -------------------------------------------------
+# --- 3. Scavenger's Obscura browser -----------------------------------------
+
+if [[ "${SCAVENGER_SKIP_OBSCURA:-0}" == "1" ]]; then
+  warn "SCAVENGER_SKIP_OBSCURA=1 — keeping the Chromium compatibility fallback"
+elif [[ "${ZIMZILLA_SKIP_DEPS:-0}" == "1" ]]; then
+  warn "dependency setup skipped — not downloading Obscura"
+else
+  step "Installing the Obscura browser"
+  spin "Obscura browser installed" "$INSTALL_DIR/packaging/install-obscura" \
+    || warn "Obscura could not be installed — Scavenger will use Chromium until you run $INSTALL_DIR/packaging/install-obscura"
+fi
+
+# --- 4. the launcher on PATH -------------------------------------------------
 
 step "Installing the launcher"
 mkdir -p "$BIN_DIR"
@@ -322,7 +336,7 @@ case ":$PATH:" in
     ;;
 esac
 
-# --- 4. the credential -------------------------------------------------------
+# --- 5. the credential -------------------------------------------------------
 
 if [[ "${ZIMZILLA_SKIP_SETUP:-0}" == "1" ]]; then
   warn "ZIMZILLA_SKIP_SETUP=1 — not configuring the route"
@@ -360,6 +374,11 @@ bold "│  installed.                                  │"
 bold "╰──────────────────────────────────────────────╯"
 printf '\n'
 printf '    code:  \033[36m%s\033[0m on %s\n' "$_code_sha" "$_code_branch"
+if [[ -x "$ZIMZILLA_HOME/obscura/bin/obscura" ]]; then
+  printf '    browser: \033[36mObscura\033[0m (render + stealth)\n'
+else
+  printf '    browser: \033[33mChromium fallback\033[0m (install Obscura with packaging/install-obscura)\n'
+fi
 printf '\n'
 printf '    \033[36mscavenger\033[0m                 # launch, from anywhere\n'
 printf '    \033[36mscavenger -C ~/proj\033[0m       # run against another directory\n'
