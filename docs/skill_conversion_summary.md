@@ -23,3 +23,6 @@
 ## Level B (References)
 
 ## Defense & Scanners
+
+## Kali Tools Integration
+- [kali_tools_integration](zimzilla/skills_converted/kali_tools_integration/SKILL.md): Kali Linux Tools Execution & Orchestration (269 tools, SSH/Docker, Coverage Matrix, Approval Gate)
