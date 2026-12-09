@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scavenger"
+version = "1.1.0"
+description = "A private red-team agent built on ZimZilla, with OpenKilo as its default provider."
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40",
+    "textual>=0.80",
+    "rich>=13.7",
+    "pyyaml>=6.0",
+    "playwright>=1.49",
+    "Pillow>=10.0",
+    "textual-image>=0.14.3",
+    "edge-tts>=7.0",
+    "pypresence>=4.6",
+    "mitmproxy>=12; python_version >= '3.12'",
+]
+
+[project.scripts]
+scavenger = "zimzilla.__main__:main"
+# Compatibility alias for existing ZimZilla installations and scripts.
+zimzilla = "zimzilla.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["zimzilla*"]
