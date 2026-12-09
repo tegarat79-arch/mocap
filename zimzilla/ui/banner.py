@@ -1,7 +1,8 @@
-"""The ZIMZILLA ASCII banner, in a few styles.
+"""The SCAVENGER ASCII banner, in a few styles.
 
 Each glyph is 6 rows tall. The boot screen reveals them with a per-column
-glitch/typewriter animation.
+glitch/typewriter animation. The Python package keeps the historical
+``zimzilla`` name for compatibility, while Scavenger is the product name.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from rich.text import Text
 
 from ..theme import Palette
 
-# A compact 5x6 block font for the characters in "ZIMZILLA".
+# A compact 5x6 block font for the characters in "SCAVENGER".
 # '#' = lit pixel, ' ' = dark.
 FONT: dict[str, list[str]] = {
     "Z": [
@@ -71,6 +72,30 @@ FONT: dict[str, list[str]] = {
         "██  ██",
         "██  ██",
     ],
+    "C": [
+        " █████",
+        "██    ",
+        "██    ",
+        "██    ",
+        "██    ",
+        " █████",
+    ],
+    "G": [
+        " █████",
+        "██    ",
+        "██ ███",
+        "██  ██",
+        "██  ██",
+        " █████",
+    ],
+    "V": [
+        "██  ██",
+        "██  ██",
+        "██  ██",
+        "██  ██",
+        " ████ ",
+        "  ██  ",
+    ],
     "R": [
         "█████ ",
         "██  ██",
@@ -127,13 +152,13 @@ def render_word(word: str, spacing: int = 1) -> list[str]:
 
 
 def banner_lines(spacing: int = 1) -> list[str]:
-    return render_word("ZIMZILLA", spacing=spacing)
+    return render_word("SCAVENGER", spacing=spacing)
 
 
 # A second, small style: layered outline for the header bar / splash.
 # Box width is derived from the content so the corners always line up.
-def outline_lines(width: int = 48) -> list[str]:
-    body = "Z I M Z I L L A   //   n e t . s h e l l"
+def outline_lines(width: int = 56) -> list[str]:
+    body = "S C A V E N G E R   //   n e t . s h e l l"
     pad = max(0, width - 2 - len(body))
     left = pad // 2
     right = pad - left
@@ -286,7 +311,7 @@ def splash_mark(palette: Palette, model: str = "", base_url: str = "") -> Text:
     place that says what this session is actually pointed at.
     """
     right = [
-        ("ZIMZILLA", f"bold {palette.accent}"),
+        ("SCAVENGER", f"bold {palette.accent}"),
         (banner_subtitle(), palette.primary),
         (model, palette.dim),
         ("type /help for commands" + (f"   ·   {base_url}" if base_url else ""),

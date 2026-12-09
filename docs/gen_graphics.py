@@ -9,7 +9,7 @@ ignores animation entirely) still shows the complete graphic.
 """
 import random, sys
 from pathlib import Path
-sys.path.insert(0, "/home/zim/Projects/ZimZilla")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from zimzilla.ui.banner import FONT, FONT_HEIGHT
 
 OUT = Path(__file__).resolve().parent
@@ -17,7 +17,7 @@ BG, GRID, GREEN, DIM, ACCENT, AMBER = (
     "#040704", "#0a1a0d", "#00ff41", "#0c5a22", "#7dffb0", "#ffb000")
 
 W, H = 1280, 420
-word, GW, SP, cell = "ZIMZILLA", 6, 1, 19
+word, GW, SP, cell = "SCAVENGER", 6, 1, 19
 total_cells = len(word) * GW + (len(word) - 1) * SP
 x0 = (W - total_cells * cell) / 2
 y0 = 126
@@ -52,7 +52,7 @@ rain = "\n      ".join(
     for i in range(34))
 
 sub_y = 288
-(OUT / "hero.svg").write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="ZIMZILLA">
+(OUT / "hero.svg").write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="SCAVENGER">
   <defs>
     <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="7" result="b"/>
@@ -131,7 +131,7 @@ sub_y = 288
     <rect class="cur" x="{W/2 + 232:.0f}" y="{sub_y-15}" width="10" height="18" fill="{ACCENT}"/>
 
     <text class="meta" x="{W/2:.0f}" y="332" text-anchor="middle">terminal-native · streaming · tool-using · scope-aware</text>
-    <text class="meta" x="{W/2:.0f}" y="360" text-anchor="middle" opacity="0.8">by Mr-Destroyer / ZIM</text>
+    <text class="meta" x="{W/2:.0f}" y="360" text-anchor="middle" opacity="0.8">Scavenger · based on ZimZilla by Mr-Destroyer / ZIM</text>
 
     <rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="10" fill="none" stroke="{DIM}" stroke-opacity="0.55"/>
   </g>
@@ -168,7 +168,7 @@ def terminal() -> str:
     last_y = top + (len(LINES) - 1) * lh
     cur_delay = 0.55 + len(LINES) * 0.62
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="ZIMZILLA session">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="SCAVENGER session">
   <defs>
     <clipPath id="tframe"><rect x="0" y="0" width="{W}" height="{H}" rx="12"/></clipPath>
     <filter id="tglow" x="-20%" y="-20%" width="140%" height="140%">
@@ -200,11 +200,11 @@ def terminal() -> str:
     <circle cx="28" cy="23" r="6.5" fill="#ff5f57"/>
     <circle cx="50" cy="23" r="6.5" fill="#febc2e"/>
     <circle cx="72" cy="23" r="6.5" fill="#28c840"/>
-    <text class="title" x="{W/2:.0f}" y="28" text-anchor="middle">zimzilla — net.shell</text>
+    <text class="title" x="{W/2:.0f}" y="28" text-anchor="middle">scavenger — net.shell</text>
     <line x1="0" y1="46" x2="{W}" y2="46" stroke="{DIM}" stroke-opacity="0.6"/>
 
     <text x="{pad}" y="76" fill="{DIM}" style="font:13px ui-monospace,Menlo,monospace;letter-spacing:1.4px">
-      ◆ ZIMZILLA   ◆ AUTO   ◆ deepseek-v4.1-flash   ▸ /home/zim   ◈ scope off   ⛨ sandbox on
+      ◆ SCAVENGER  ◆ AUTO   ◆ deepseek-v4.1-flash   ▸ /home/zim   ◈ scope off   ⛨ sandbox on
     </text>
 
       {body}

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# install.sh — installer for this private ZimZilla fork.
+# install.sh — installer for Scavenger.
 #
 #   gh repo clone tegarat79-arch/mocap ~/.local/share/zimzilla
 #   ~/.local/share/zimzilla/install.sh
 #
-# Clones ZimZilla into ~/.local/share/zimzilla, builds a virtualenv there and
-# installs the dependencies into it, then drops a `zimzilla` launcher into
+# Clones Scavenger into ~/.local/share/zimzilla, builds a virtualenv there and
+# installs the dependencies into it, then drops a `scavenger` launcher into
 # ~/.local/bin. After this the operator never creates, activates or pip-installs
-# anything by hand: `zimzilla` finds its own venv and runs from any directory.
+# anything by hand: `scavenger` finds its own venv and runs from any directory.
 #
 # The venv is built here, on this machine, rather than shipped — a venv is not
 # portable (its interpreter symlink, the console-script shebangs and pyvenv.cfg
@@ -20,11 +20,12 @@
 # needs to run once.
 #
 # Environment overrides (all optional):
-#   ZIMZILLA_REPO          git URL to install from
+#   SCAVENGER_REPO         git URL to install from (preferred)
+#   ZIMZILLA_REPO          compatibility alias for SCAVENGER_REPO
 #                          (default https://github.com/tegarat79-arch/mocap.git)
 #   ZIMZILLA_INSTALL_DIR   where the checkout and venv live
 #                          (default ${XDG_DATA_HOME:-~/.local/share}/zimzilla)
-#   ZIMZILLA_BIN_DIR       where the `zimzilla` launcher is written
+#   ZIMZILLA_BIN_DIR       where the `scavenger` launcher is written
 #                          (default ~/.local/bin)
 #   ZIMZILLA_SKIP_DEPS=1   lay the files down but do not build the venv
 #   ZIMZILLA_SKIP_SETUP=1  do not run setup.sh at the end
@@ -37,7 +38,7 @@
 
 set -euo pipefail
 
-REPO="${ZIMZILLA_REPO:-https://github.com/tegarat79-arch/mocap.git}"
+REPO="${SCAVENGER_REPO:-${ZIMZILLA_REPO:-https://github.com/tegarat79-arch/mocap.git}}"
 INSTALL_DIR="${ZIMZILLA_INSTALL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/zimzilla}"
 BIN_DIR="${ZIMZILLA_BIN_DIR:-$HOME/.local/bin}"
 ZIMZILLA_HOME="${ZIMZILLA_HOME:-$HOME/.zimzilla}"
@@ -178,7 +179,7 @@ update_checkout() {
 }
 
 bold "╭──────────────────────────────────────────────╮"
-bold "│  ZIMZILLA · install                        │"
+bold "│  SCAVENGER · install                       │"
 bold "╰──────────────────────────────────────────────╯"
 
 # --- 0. preconditions --------------------------------------------------------
@@ -204,7 +205,7 @@ ok "git and $("$PY" -c 'import sys;print("%d.%d.%d"%sys.version_info[:3])')"
 
 # --- 1. get the source -------------------------------------------------------
 
-step "Fetching ZimZilla"
+step "Fetching Scavenger"
 STALE_NOTE=""
 if [[ -d "$INSTALL_DIR/.git" ]]; then
   # An existing install. `update_checkout` fast-forwards when it can and
@@ -292,18 +293,22 @@ fi
 step "Installing the launcher"
 mkdir -p "$BIN_DIR"
 # A tiny shim, not the launcher itself: it pins ZIMZILLA_ROOT to the checkout
-# so the real launcher (which lives in packaging/) finds the venv and the
-# profile no matter where `zimzilla` is invoked from. Written fresh each run so
-# a moved install re-points itself.
+# so the real launcher (which lives in packaging/) finds the venv and profile
+# no matter where `scavenger` is invoked from. The internal variable and module
+# names stay unchanged for compatibility with upstream ZimZilla installations.
 {
   printf '#!/usr/bin/env bash\n'
-  printf '# zimzilla — installed launcher (written by install.sh).\n'
+  printf '# scavenger — installed launcher (written by install.sh).\n'
   printf '# Pins the checkout and hands every argument to the real launcher.\n'
   printf 'export ZIMZILLA_ROOT=%q\n' "$INSTALL_DIR"
   printf 'exec %q "$@"\n' "$INSTALL_DIR/packaging/zimzilla"
-} > "$BIN_DIR/zimzilla"
-chmod 755 "$BIN_DIR/zimzilla"
-ok "$BIN_DIR/zimzilla"
+} > "$BIN_DIR/scavenger"
+chmod 755 "$BIN_DIR/scavenger"
+ok "$BIN_DIR/scavenger"
+
+# Keep the upstream command as a compatibility alias for existing scripts.
+ln -sfn scavenger "$BIN_DIR/zimzilla"
+ok "$BIN_DIR/zimzilla (compatibility alias)"
 
 case ":$PATH:" in
   *":$BIN_DIR:"*) ok "$BIN_DIR is on PATH" ;;
@@ -356,8 +361,8 @@ bold "╰───────────────────────�
 printf '\n'
 printf '    code:  \033[36m%s\033[0m on %s\n' "$_code_sha" "$_code_branch"
 printf '\n'
-printf '    \033[36mzimzilla\033[0m                 # launch, from anywhere\n'
-printf '    \033[36mzimzilla -C ~/proj\033[0m       # run against another directory\n'
-printf '    \033[36mzimzilla --mode zim\033[0m      # full auto, follows AGENTS.md\n\n'
+printf '    \033[36mscavenger\033[0m                 # launch, from anywhere\n'
+printf '    \033[36mscavenger -C ~/proj\033[0m       # run against another directory\n'
+printf '    \033[36mscavenger --mode zim\033[0m      # full auto, follows AGENTS.md\n\n'
 printf '  Re-run this installer to update:  %s/install.sh\n' "$INSTALL_DIR"
 printf '  It keeps its own venv, so nothing to activate and nothing to pip-install.\n\n'

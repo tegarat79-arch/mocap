@@ -890,7 +890,7 @@ HELP_GROUPS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
         ("/mode [name]", "switch mode: auto | edits | plan | zim | danger | uncensored | blackhat"),
         ("/clear", "wipe the transcript and conversation history"),
         ("/voice [on|off]", "spoken launch greeting and end-of-turn recap"),
-        ("/discord-rpc [id|on|off|asset|logo]", "show ZimZilla on your Discord profile"),
+        ("/discord-rpc [id|on|off|asset|logo]", "show Scavenger on your Discord profile"),
         ("/scope", "show allow.yaml / out-of-scope.yaml status"),
         ("/exit", "leave the harness (Ctrl+D also works)"),
     ]),
@@ -903,7 +903,7 @@ HELP_GROUPS: list[tuple[str, str, str, list[tuple[str, str]]]] = [
         ("/compact", "summarise history to free context"),
         ("/cost", "session token and cost breakdown"),
         ("/usage [reset]", "all-time usage — models, sources, tokens, daily graph"),
-        ("/memory [add|forget|clear]", "what ZimZilla remembers about you"),
+        ("/memory [add|forget|clear]", "what Scavenger remembers about you"),
     ]),
     ("upstreams", "UPSTREAMS", "where the tokens come from", [
         ("/zim-source", "show upstream sources and their status"),
@@ -1453,11 +1453,11 @@ class ZimZillaApp(App):
             popup.base_url = self.cfg.base_url
             yield popup
             yield StatusBar(self.palette)
-            yield PromptInput(placeholder="❯ message ZimZilla…   ( / commands · @ files · ^K palette )",
+            yield PromptInput(placeholder="❯ message Scavenger…   ( / commands · @ files · ^K palette )",
                               id="input")
 
     def on_mount(self) -> None:
-        self.title = "ZIMZILLA"
+        self.title = "SCAVENGER"
         try:
             theme = self.palette.rich_theme()
             self.register_theme(theme)
@@ -2532,9 +2532,9 @@ class ZimZillaApp(App):
     # ---- voice ------------------------------------------------------------
     def _voice_welcome(self) -> None:
         """The launch greeting, visual and spoken."""
-        self._sys_line("◈ hello sir — ZimZilla online. What are we building?",
+        self._sys_line("◈ hello sir — Scavenger online. What are we building?",
                        ok=True)
-        self._voice.say("Hello sir. ZimZilla is online. What are we building?")
+        self._voice.say("Hello sir. Scavenger is online. What are we building?")
 
     def _voice_note_call(self, ev: dict) -> None:
         name = str(ev.get("name") or "")
@@ -8456,7 +8456,7 @@ class ZimZillaApp(App):
         if rc != 0:
             self._sys_line(f"opencode exited with status {rc}", warn=True)
         else:
-            self._sys_line("back in zimzilla", ok=True)
+            self._sys_line("back in scavenger", ok=True)
         self.refresh(layout=True)
 
     def _cmd_zim_opencode(self, args: list[str]) -> None:
@@ -12391,7 +12391,7 @@ class ZimZillaApp(App):
         msgs = _panes.drain(root, me)
         if not msgs:
             return ""
-        return ("[messages from other ZimZilla panes]\n"
+        return ("[messages from other Scavenger panes]\n"
                 + _panes.format_messages(msgs))
 
     def _team_agent_factory(self, cfg: Config, **kw) -> Agent:
@@ -12426,7 +12426,7 @@ class ZimZillaApp(App):
             ("/rain", "toggle the matrix rain", "rain"),
             ("/think", "show the model's reasoning", "think"),
             ("/voice", "spoken launch greeting and turn recaps", "voice"),
-            ("/discord-rpc", "show ZimZilla on your Discord profile", "discord-rpc"),
+            ("/discord-rpc", "show Scavenger on your Discord profile", "discord-rpc"),
             ("/effort", "raise or lower how hard the model thinks", "effort"),
             ("/theme", "switch palette", "theme"),
             ("/zim-source", "upstream sources and status", "zim-source"),

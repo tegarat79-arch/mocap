@@ -1,6 +1,6 @@
 # Upstream provenance
 
-This private repository imports and adapts:
+Scavenger is a private project that imports and adapts:
 
 - **ZimZilla** — <https://github.com/Mr-Destroyer/ZimZilla>
   - Imported commit: `0f690df9b10168121cc16f5df143755eb5bfac69`

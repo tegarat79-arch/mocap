@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh — run ZimZilla straight from the checkout.
+# run.sh — run Scavenger straight from the checkout.
 #
 # The real launcher lives in packaging/; it needs ZIMZILLA_ROOT to point at the
 # checkout (its own directory is packaging/). This shim does exactly that, so
@@ -11,7 +11,7 @@
 #   ./setup.sh                          # verify the route end-to-end
 #   ./run.sh                            # launch
 #
-# If you installed with install.sh, a `zimzilla` command is already on your PATH
+# If you installed with install.sh, a `scavenger` command is already on your PATH
 # and this shim is not needed.
 #
 # (The repo root cannot be named `zimzilla` — that name belongs to the Python

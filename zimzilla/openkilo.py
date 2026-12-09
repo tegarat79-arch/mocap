@@ -1,7 +1,7 @@
-"""OpenKilo/Kilo Gateway as ZimZilla's zero-configuration default provider.
+"""OpenKilo/Kilo Gateway as Scavenger's zero-configuration default provider.
 
 OpenKilo is an OpenCode plugin that exposes Kilo Gateway's OpenRouter-compatible
-API.  ZimZilla cannot load the TypeScript plugin directly, so this module uses
+API. Scavenger cannot load the TypeScript plugin directly, so this module uses
 the same public endpoints and authentication convention as OpenKilo:
 
 * models: ``https://api.kilo.ai/api/openrouter/models``
@@ -155,7 +155,7 @@ def load_credentials() -> tuple[str, str, str]:
 
 
 def save_key(token: str, model: str = "") -> Path:
-    """Store an optional paid Kilo key in ZimZilla's standard profile format."""
+    """Store an optional paid Kilo key in Scavenger's standard profile format."""
     PROFILE.parent.mkdir(parents=True, exist_ok=True)
     try:
         os.chmod(PROFILE.parent, 0o700)
@@ -228,7 +228,7 @@ def _parse_models(payload: dict) -> list[Model]:
         price_in = price_out = 0.0
         try:
             # OpenRouter-compatible catalogues publish dollars per token;
-            # ZimZilla displays dollars per million tokens.
+            # Scavenger displays dollars per million tokens.
             price_in = float(pricing["prompt"]) * 1_000_000
             price_out = float(pricing["completion"]) * 1_000_000
             priced = True
@@ -265,7 +265,7 @@ def fetch_models(token: str = ANONYMOUS_TOKEN, *, timeout: float = 20.0,
 
     headers = {
         "accept": "application/json",
-        "User-Agent": "ZimZilla OpenKilo provider",
+        "User-Agent": "Scavenger OpenKilo provider",
     }
     # OpenKilo fetches the public model registry without credentials. A paid
     # token is still sent when supplied so account-specific visibility can be

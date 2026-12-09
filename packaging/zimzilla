@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# zimzilla — launcher.
+# Scavenger launcher (internal compatibility filename: zimzilla).
 #
 # Starts the harness. The default route is OpenKilo/Kilo Gateway over Chat
 # Completions at https://api.kilo.ai/api/openrouter — direct, anonymous for free
@@ -278,9 +278,9 @@ LITELLM_SERVICE="${LITELLM_SERVICE:-$ZIMZILLA_HOME/logfare/start-litellm.sh}"
 ZIMZILLA_REQUIRE_PROXY="${ZIMZILLA_REQUIRE_PROXY:-0}"
 
 # Diagnostics go to stderr so piped/redirected runs stay parseable.
-die()  { printf '\033[31m[zimzilla]\033[0m %s\n' "$*" >&2; exit 2; }
-warn() { printf '\033[33m[zimzilla]\033[0m %s\n' "$*" >&2; }
-info() { printf '\033[36m[zimzilla]\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[31m[scavenger]\033[0m %s\n' "$*" >&2; exit 2; }
+warn() { printf '\033[33m[scavenger]\033[0m %s\n' "$*" >&2; }
+info() { printf '\033[36m[scavenger]\033[0m %s\n' "$*" >&2; }
 
 # Keep the checkout's own venv in step with requirements.txt.
 #
@@ -337,7 +337,7 @@ sync_deps
 # itself is made importable by the PYTHONPATH export below, so only the
 # third-party packages are checked.
 if ! ( cd / && "$PY" -c 'import anthropic, textual, rich, yaml' ) >/dev/null 2>&1; then
-  die "ZimZilla's dependencies are not installed for $PY
+  die "Scavenger's dependencies are not installed for $PY
        Create a venv, activate it, then install them:
            python3 -m venv .venv && source .venv/bin/activate
            pip install -r requirements.txt"
@@ -350,7 +350,7 @@ if [[ "$ZIMZILLA_NO_PROXY" != "1" && ! -r "$LITELLM_ENV_FILE" ]]; then
   die "profile not found: $LITELLM_ENV_FILE
        Refusing to run a proxied session without it: the harness would use
        whatever ANTHROPIC_* variables your shell already exports.
-       Fix:  run ./setup.sh, or ZIMZILLA_NO_PROXY=1 zimzilla ... for a direct endpoint."
+       Fix:  run ./setup.sh, or ZIMZILLA_NO_PROXY=1 scavenger ... for a direct endpoint."
 fi
 
 # --- load the profile --------------------------------------------------------

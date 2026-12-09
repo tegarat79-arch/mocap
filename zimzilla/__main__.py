@@ -1,4 +1,4 @@
-"""Command-line entrypoint: ``python -m zimzilla`` / ``zimzilla``."""
+"""Command-line entrypoint for Scavenger (the package remains ``zimzilla``)."""
 
 from __future__ import annotations
 
@@ -36,8 +36,8 @@ from .theme import THEME_NAMES, current_theme
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="zimzilla",
-        description="ZimZilla — an agentic coding CLI with a green-on-black hacker TUI.",
+        prog="scavenger",
+        description="Scavenger — an agentic security CLI with a green-on-black hacker TUI.",
     )
     parser.add_argument("--model", "-m", default=None, help=f"model name (default: {DEFAULT_MODEL})")
     parser.add_argument("--base-url", default=None,
@@ -100,10 +100,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--list-models", action="store_true", help="list known models and exit")
     parser.add_argument("--panes", action="store_true",
                         help="start in a tmux session where ctrl+b h / ctrl+b v open "
-                             "another ZimZilla pane, and the panes' agents can message each other")
+                             "another Scavenger pane, and the panes' agents can message each other")
     parser.add_argument("--resume", default=None, metavar="SESSION",
                         help="restore a saved session at launch (used by /panes)")
-    parser.add_argument("--version", action="version", version=f"zimzilla {__version__}")
+    parser.add_argument("--version", action="version", version=f"scavenger {__version__}")
     return parser
 
 
@@ -170,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
         # a one-shot command, so a blocking catalogue fetch is appropriate.
         catalog, err = ok_mod.usable_free_models()
         if catalog is None:
-            print(f"zimzilla: {err} — showing OpenKilo's declared free list",
+            print(f"scavenger: {err} — showing OpenKilo's declared free list",
                   file=sys.stderr)
             models = list(ok_mod.FALLBACK_MODELS)
         else:
@@ -188,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
         from . import panes as panes_mod
 
         if not panes_mod.tmux_available():
-            print("zimzilla: --panes needs tmux — install it (e.g. `sudo apt install tmux`)",
+            print("scavenger: --panes needs tmux — install it (e.g. `sudo apt install tmux`)",
                   file=sys.stderr)
             return 2
         launcher = _launcher_path()
@@ -387,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
             cfg.base_url = _route.base_url
             cfg.protocol = "openai"
             print(
-                f"zimzilla: {_src.label} is reachable directly — using "
+                f"scavenger: {_src.label} is reachable directly — using "
                 f"{_route.base_url} (Chat Completions), no local proxy.",
                 file=sys.stderr,
             )
@@ -398,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
     # read as a deny-list would block exactly the hosts that were declared.
     if legacy_scope is not None and legacy_scope.exists():
         print(
-            f"zimzilla: {legacy_scope} is no longer read — the scope guard was "
+            f"scavenger: {legacy_scope} is no longer read — the scope guard was "
             "split into two files:\n"
             "  allow.yaml          declared targets; its presence runs tools "
             "unattended\n"
@@ -409,7 +409,7 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if not cfg.workdir.exists():
-        print(f"zimzilla: working directory does not exist: {cfg.workdir}", file=sys.stderr)
+        print(f"scavenger: working directory does not exist: {cfg.workdir}", file=sys.stderr)
         return 2
 
     if not cfg.api_key_present:
@@ -419,7 +419,7 @@ def main(argv: list[str] | None = None) -> int:
         # missing key against the upstream instead of pretending the account is
         # broken.
         print(
-            "zimzilla: no credential is set yet — the harness will start, but "
+            "scavenger: no credential is set yet — the harness will start, but "
             "the first turn needs one.\n"
             "  Logfare: get a key at https://logfare.ai, then run "
             "`/logfare-api-setup <key>` in the TUI\n"
@@ -486,7 +486,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.resume:
         ok, msg = session_mod.load(cfg, app.agent, args.resume)
         if not ok:
-            print(f"zimzilla: {msg} — starting a fresh session", file=sys.stderr)
+            print(f"scavenger: {msg} — starting a fresh session", file=sys.stderr)
     result = app.run()
     # `/panes` cannot start tmux itself — tmux has to own the terminal, and the
     # app is holding it — so the command exits with this request and the

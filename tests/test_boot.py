@@ -4,7 +4,7 @@ Run:  ./.venv/bin/python tests/test_boot.py
 
 The operator asked:
 
-    "when the harness loads , the zimzilla logo should spin , so it will look
+    "when the harness loads, the Scavenger logo should spin, so it will look
      cool"
 
 Cosmetic on its face, but two of the properties below are load-bearing and
@@ -51,9 +51,12 @@ from zimzilla.ui.banner import (  # noqa: E402
     SPIN_FRAMES,
     SPIN_SECONDS,
     SPIN_STEP,
+    banner_lines,
     emblem_frame,
+    render_word,
     spin_frame,
     spin_frame_index,
+    splash_mark,
 )
 from zimzilla.ui.boot import TICKS_PER_FRAME, BootScreen  # noqa: E402
 
@@ -68,6 +71,17 @@ def check(name: str, ok: bool, extra: str = "") -> None:
 def _width(frame: list[str]) -> int:
     """Visible width of a frame — its widest row, stripped."""
     return max(len(r.strip()) for r in frame)
+
+
+# ---------------------------------------------------------------------------
+# 0 — the product name is Scavenger
+# ---------------------------------------------------------------------------
+
+def test_scavenger_brand() -> None:
+    check("the block wordmark spells SCAVENGER",
+          banner_lines() == render_word("SCAVENGER"), "")
+    splash = splash_mark(get_palette("green")).plain
+    check("the compact splash names SCAVENGER", "SCAVENGER" in splash, splash)
 
 
 # ---------------------------------------------------------------------------
@@ -457,6 +471,7 @@ def test_the_animation_reads_no_clock() -> None:
 # ---------------------------------------------------------------------------
 
 def main() -> int:
+    test_scavenger_brand()
     test_lands_on_static_mark()
     test_every_frame_is_four_by_seven()
     test_spin_is_symmetric()

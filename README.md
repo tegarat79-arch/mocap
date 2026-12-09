@@ -1,8 +1,12 @@
 <div align="center">
 
-<img src="docs/hero.svg" alt="ZIMZILLA" width="820">
+<img src="docs/hero.svg" alt="SCAVENGER" width="820">
 
-**An autonomous coding agent that lives in your terminal.**
+**SCAVENGER — an autonomous red-team agent that lives in your terminal.**
+
+> Scavenger is built on ZimZilla. The Python import package, `~/.zimzilla`
+> state directory, and `ZIMZILLA_*` compatibility variables keep their
+> upstream names so existing profiles and scripts continue to work.
 
 It reads your repo, runs commands, writes files, chases down bugs and
 keeps going until the job is done — while you watch it work.
@@ -16,7 +20,7 @@ keeps going until the job is done — while you watch it work.
 
 </div>
 
-<img src="docs/terminal.svg" alt="a ZIMZILLA session" width="900">
+<img src="docs/terminal.svg" alt="a SCAVENGER session" width="900">
 
 ---
 
@@ -26,13 +30,13 @@ keeps going until the job is done — while you watch it work.
 
 ### Cold start
 
-<img src="docs/screenshots/01-boot.png" alt="ZIMZILLA boot screen — ASCII banner, system check, shell ready" width="880">
+<img src="docs/screenshots/01-boot.png" alt="SCAVENGER boot screen — ASCII banner, system check, shell ready" width="880">
 
 *Banner reveal, a live system check, then the shell takes over.*
 
 ### The shell
 
-<img src="docs/screenshots/02-shell.png" alt="the ZIMZILLA shell — loop rail, transcript with a live tool card, telemetry rail, status bar" width="880">
+<img src="docs/screenshots/02-shell.png" alt="the SCAVENGER shell — loop rail, transcript with a live tool card, telemetry rail, status bar" width="880">
 
 *A transcript that streams, a tool card that shows the call while it runs,
 and two rails that keep the loop and the cost in view. The left rail is the
@@ -131,7 +135,7 @@ alone — they are content, not chrome.
 </tr>
 </table>
 
-<img src="docs/screenshots/15-image-pane.png" alt="the resizable image pane showing a locally drawn ZIMZILLA logo" width="880">
+<img src="docs/screenshots/15-image-pane.png" alt="the resizable image pane showing a locally drawn SCAVENGER logo" width="880">
 
 *<b>Images without an image API.</b> The model writes SVG/HTML, Chromium renders it, and the image pane shows the result.*
 
@@ -186,7 +190,7 @@ alone — they are content, not chrome.
 
 ## What it does
 
-ZIMZILLA is a coding agent you drive from a terminal. You describe what you
+SCAVENGER is a security agent you drive from a terminal. You describe what you
 want; it works out the steps, does them, and shows you everything it did.
 
 - **Talks, then acts.** Ask a question and it answers. Ask for a change and it
@@ -231,22 +235,23 @@ gh repo clone tegarat79-arch/mocap ~/.local/share/zimzilla
 ~/.local/share/zimzilla/install.sh
 ```
 
-That keeps ZimZilla in `~/.local/share/zimzilla`, builds its own virtualenv
-there and installs the dependencies into it, then drops a `zimzilla` launcher on
-your `PATH` (`~/.local/bin`). Nothing to activate and nothing to `pip install`
-afterwards — the launcher finds that venv itself and runs from any directory:
+That keeps Scavenger in `~/.local/share/zimzilla`, builds its own virtualenv
+there and installs the dependencies into it, then drops a `scavenger` launcher
+on your `PATH` (`~/.local/bin`). A `zimzilla` compatibility alias is installed
+for existing scripts. Nothing to activate and nothing to `pip install`;
+the launcher finds that venv itself and runs from any directory:
 
 ```bash
-zimzilla                           # launch
-zimzilla -C ~/some/project         # run against another directory
-zimzilla --mode zim                # full auto, follows AGENTS.md
-zimzilla --allow allow.yaml        # declare your targets
-zimzilla --deny out-of-scope.yaml  # hosts that are never touched
+scavenger                          # launch
+scavenger -C ~/some/project        # run against another directory
+scavenger --mode zim               # full auto, follows AGENTS.md
+scavenger --allow allow.yaml       # declare your targets
+scavenger --deny out-of-scope.yaml # hosts that are never touched
 ```
 
 ### macOS
 
-ZimZilla runs natively on macOS 12+ — Apple silicon and Intel. There is no
+Scavenger runs natively on macOS 12+ — Apple silicon and Intel. There is no
 Docker step and no Linux emulation: the harness is Python, and the default
 OpenKilo route is a direct HTTPS connection, exactly as it is on Linux.
 
@@ -257,7 +262,7 @@ gh repo clone tegarat79-arch/mocap ~/.local/share/zimzilla
 ~/.local/share/zimzilla/install.sh
 ```
 
-macOS ships Python 3.9 with the Xcode command-line tools, and ZimZilla needs
+macOS ships Python 3.9 with the Xcode command-line tools, and Scavenger needs
 3.11+, so the Homebrew interpreter is the one the installer uses. The default
 shell is zsh, so when `~/.local/bin` is missing from `PATH` the installer prints
 the `~/.zshrc` line, not a `~/.bashrc` one.
@@ -303,7 +308,7 @@ instead of failing at the upstream.
 
 Logfare applies a per-account budget — **20 requests/minute, 500/hour,
 2,500/day, three concurrent**. Exhausting it gets a `429` with a `Retry-After`
-(the budget resets at 00:00 UTC); ZimZilla reports the wait rather than retrying
+(the budget resets at 00:00 UTC); Scavenger reports the wait rather than retrying
 into it. A second key is a second budget.
 
 **Logfare is a full route, not just the starting point.** `/zim-logfare` switches
@@ -311,7 +316,7 @@ back to it from any other upstream, and the choice is remembered. Every chat
 model Logfare serves is available through it — `/logfare-models` lists what is
 up right now, with uptime, and `/model` offers the same list. The catalog is
 read from Logfare's own status API, so a model it adds later works without
-waiting for a ZimZilla release.
+waiting for a Scavenger release.
 
 Provider switches include `/zim-openkilo`, `/zim-iteracompute`,
 `/zim-infronai`, `/zim-nvidia`, `/zim-wandb`, `/zim-inferx`,
@@ -333,7 +338,7 @@ curl -fsSL <install.sh-url> | ZIMZILLA_INSTALL_DIR=~/zimzilla bash
 
 ### From source
 
-Working on ZimZilla itself, you want the checkout you edit to be the one that
+Working on Scavenger itself, you want the checkout you edit to be the one that
 runs. Same launcher, without the clone step:
 
 ```bash
@@ -344,7 +349,7 @@ python3 -m venv .venv && pip install -r requirements.txt
 ```
 
 `requirements.txt` ends with `-e .`, so that `pip install` also installs the
-package and drops a `zimzilla` command into your venv's `bin/`. The launcher
+package and drops a `scavenger` command into your venv's `bin/`. The launcher
 uses the checkout's `.venv` when it exists, then an activated `$VIRTUAL_ENV`,
 then `python3` on `PATH` — so a venv of your own works too.
 
@@ -371,15 +376,15 @@ the live zero-priced tool-capable catalog with `/models openkilo`, or override
 before launch:
 
 ```bash
-zimzilla -m z-ai/glm-5:free        # this run only
+scavenger -m z-ai/glm-5:free        # this run only
 OPENAI_MODEL=qwen/qwen3-coder:free zimzilla
 ```
 
-The TypeScript `openkilo` package is an OpenCode plugin, so ZimZilla does not
+The TypeScript `openkilo` package is an OpenCode plugin, so Scavenger does not
 try to load it into Python. The native provider uses the same gateway URL,
 model-registry URL, anonymous convention, pricing fields and live catalog.
 
-On the optional Logfare route, models can retire without notice, so ZimZilla
+On the optional Logfare route, models can retire without notice, so Scavenger
 fetches the live list from
 Logfare's own status API rather than trusting a baked-in one. `/logfare-models`
 shows what is up right now, with uptime, and `/model` is built from it — and the
@@ -392,18 +397,18 @@ Every chat model in that catalog is selectable. At the time of writing that is
 nine: `deepseek-v4.1-flash`, `deepseek-v4-pro-0813`, `gemma-4-26b`, `glm-5.3`,
 `glm-5.3-flash`, `kimi-k2.6`, `claude-haiku-5-5`, `logfare/auto` and
 `qwen-3.8-27b`. Because the list is fetched rather than declared, a model
-Logfare adds later is selectable without a new ZimZilla release.
+Logfare adds later is selectable without a new Scavenger release.
 
 Two upstream behaviours are worth knowing before you pick one. **Premium models
 need a one-time training opt-in** on the Logfare account; until it is granted the
 upstream answers `403 training_optin_required`, which is the account's state and
-not a fault in ZimZilla. And **the key has a daily request budget**, so a
+not a fault in Scavenger. And **the key has a daily request budget**, so a
 busy day answers `429` with a `Retry-After` until 00:00 UTC — the harness reports
 the wait instead of retrying into it.
 
 ### Updates
 
-ZimZilla updates itself on launch. Because `requirements.txt` ends in `-e .`,
+Scavenger updates itself on launch. Because `requirements.txt` ends in `-e .`,
 the running code *is* the git checkout — so "updating" means fast-forwarding
 that checkout, not reinstalling anything. Every launch checks the upstream
 first; if there are new commits it says so, pulls them, and restarts on the
@@ -417,14 +422,14 @@ new code before the harness comes up.
   · restarting on the new code…
 ```
 
-**Launching ZimZilla pulls and runs code from your `origin`.** That is the
+**Launching Scavenger pulls and runs code from your `origin`.** That is the
 honest description of the feature — it is safe only insofar as you trust the
 remote you cloned from, the same trust you extend by running `git pull` by
 hand. It is on by default because that is what makes it useful; turn it off
 with either:
 
 ```bash
-zimzilla --no-update              # this launch only
+scavenger --no-update              # this launch only
 export ZIMZILLA_NO_UPDATE=1       # every launch in this shell
 ```
 
@@ -458,7 +463,7 @@ it is the code it never received. Re-run the installer once:
 It now moves such a checkout onto the current history and prints the commit it
 installed (`code: <sha> on main`) so the result is verifiable at a glance.
 
-If you are developing ZimZilla itself, `ZIMZILLA_NO_UPDATE=1` in your shell
+If you are developing Scavenger itself, `ZIMZILLA_NO_UPDATE=1` in your shell
 profile is the setting you want — otherwise a commit you push from elsewhere
 will restart the checkout under you on the next launch.
 
@@ -514,7 +519,7 @@ normal update should install mitmproxy automatically.
 --sandbox            re-enable the filesystem jail
                      (default: unrestricted — file tools may use any path)
 --unsafe             legacy no-op; the default is already unrestricted
---panes              run under tmux; ctrl+b h/v open more ZimZilla panes
+--panes              run under tmux; ctrl+b h/v open more Scavenger panes
 --resume SESSION     restore a saved session at launch (used by /panes)
 --list-models
 --version
@@ -524,11 +529,11 @@ normal update should install mitmproxy automatically.
 
 `zimzilla --panes` hands the session to tmux on a private socket, so the panes
 do not collide with your own tmux. `ctrl+b h` splits right and `ctrl+b v`
-splits down, each new pane running another ZimZilla that shares a mailbox with
+splits down, each new pane running another Scavenger that shares a mailbox with
 its siblings — so the panes' agents can message each other with `agent_send`.
 The status bar carries the reminder.
 
-**The prefix keys are tmux bindings, not ZimZilla bindings** — they only exist
+**The prefix keys are tmux bindings, not Scavenger bindings** — they only exist
 in a session tmux started. In an ordinary session `ctrl+b` is not a prefix at
 all, so `ctrl+b h` types an `h` into the prompt. If you are already in a
 session and want panes, type `/panes`: it saves the conversation, re-opens the
@@ -538,7 +543,7 @@ peers what is going on rather than being handed a copy of your history.
 
 **If you launch it from inside an existing tmux session, the prefix needs
 pressing twice.** The outer server reads `ctrl+b` first and never forwards it,
-so a single `ctrl+b h` splits *your* session and the ZimZilla bindings look
+so a single `ctrl+b h` splits *your* session and the Scavenger bindings look
 dead. `ctrl+b ctrl+b h` forwards one prefix inward and does what you meant; the
 status bar switches to saying so when it detects the nesting. Both forms are
 harmless standalone, so it is safe to just press it twice out of habit.
@@ -561,7 +566,7 @@ It does three things:
    work (`curl -fsSL https://opencode.ai/install | bash`, `mise use -g opencode`,
    `brew install opencode`). It never half-runs.
 2. **Installs the `opencode-zim` alias** into `~/.local/bin` — a small shim that
-   calls back into ZimZilla, so the shell path and the slash command cannot drift
+   calls back into Scavenger, so the shell path and the slash command cannot drift
    apart. Delete the file to remove it. It takes no arguments of its own; they
    all go to opencode.
 3. **Rotates the exit IP and hands over the terminal.** The pool's cursor is
@@ -693,7 +698,7 @@ Anthropic /v1/messages         stop_reason: max_tokens
                                content: [{"type": "text", "text": ""}]
 ```
 
-The Anthropic shape is what ZimZilla speaks, so a question as ordinary as
+The Anthropic shape is what Scavenger speaks, so a question as ordinary as
 *"so where are we ?"* against a loaded session came back as
 `reply truncated at 32768 output tokens` with no reply above it — the model had
 reasoned its way to the ceiling and the harness could not see any of it. The
@@ -713,7 +718,7 @@ reply.
 ### Watching the model think
 
 Some models reason before they answer, and some endpoints forward that reasoning.
-When one does, ZimZilla shows it: dim and italic, above the answer, streaming as
+When one does, Scavenger shows it: dim and italic, above the answer, streaming as
 it arrives — the same thing DeepSeek's own client and OpenCode display.
 
 ```
@@ -1028,7 +1033,7 @@ or a colour diff of the change, and three keys:
 
 ## MCP
 
-ZimZilla is an MCP client. Point it at any [Model Context
+Scavenger is an MCP client. Point it at any [Model Context
 Protocol](https://modelcontextprotocol.io) server and that server's tools join
 the tool set — the model sees them, calls them, and gets their results, exactly
 as it does the built-in ones.
@@ -1066,7 +1071,7 @@ one broken entry in `mcp.json` costs you that server, not the session.
 
 ## Connect
 
-ZimZilla is an MCP client. Most desktop applications are not MCP servers, so
+Scavenger is an MCP client. Most desktop applications are not MCP servers, so
 `/connect` generates one for them, registers it in `~/.zimzilla/mcp.json`, and
 connects it immediately. Its tools then join the normal tool set.
 
@@ -1131,7 +1136,7 @@ this bridge, and it says so instead of pretending.
 ### MCP access (no live panel)
 
 There is no live MCP pane. It was removed because the GUI screenshot loop and
-the embedded PTY cost more than they gave: ZimZilla still **accesses** the
+the embedded PTY cost more than they gave: Scavenger still **accesses** the
 connected application through the bridge's MCP tools, but the app stays in its
 own window.
 
@@ -1151,7 +1156,7 @@ the modal, plan mode still denying MCP).
 
 ```
 ~/.zimzilla/bridges/<name>/
-  server.py        # thin stdio MCP launcher, run by the ZimZilla venv
+  server.py        # thin stdio MCP launcher, run by the Scavenger venv
   bridge.json      # adapter, app, window class, launch command, project
 ~/.zimzilla/mcp.json  # the registered server entry
 ```
@@ -1163,7 +1168,7 @@ outright in plan mode.
 
 ## Upstreams
 
-ZimZilla speaks the Anthropic Messages protocol to whatever `ANTHROPIC_BASE_URL`
+Scavenger speaks the Anthropic Messages protocol to whatever `ANTHROPIC_BASE_URL`
 points at, or Chat Completions to an endpoint that serves it, so it can run
 against a hosted gateway, a direct upstream or a local proxy without any code
 caring which. Seventeen sources are wired up:
@@ -1206,7 +1211,7 @@ Switch with `/zim-openkilo`, `/zim-logfare`, `/zim-tokenjuice`, `/zim-iteracompu
 one that was working.
 
 Gemini's catalog lists paid Pro/Gemini-4 models beside the free Flash/Gemma
-ones. ZimZilla gates the picker on the measured free set (`FREE_MODEL_IDS`), so
+ones. Scavenger gates the picker on the measured free set (`FREE_MODEL_IDS`), so
 `/model` and `/gemini-models` only offer ids that answer on the free AI Studio
 tier — never the 429/`limit: 0` paid entries.
 
@@ -1230,7 +1235,7 @@ direct, the new key is live immediately: there is no proxy holding its own copy.
 Respan is a hosted AI gateway that serves the Anthropic Messages protocol
 natively at `https://gateway.respan.ai` — so, like UnoRouter and Zro, nothing is
 translated and no proxy is started. Its catalogue is public and priced, and
-ZimZilla uses it for one job: **only models priced $0 in and $0 out are ever
+Scavenger uses it for one job: **only models priced $0 in and $0 out are ever
 offered.**
 
 ```
@@ -1272,7 +1277,7 @@ needs no setup command. The key is stored in `~/.zimzilla/respan/source`
 ### Numes, free models only
 
 Numes is a marketplace of independently hosted models behind one OpenAI-compatible
-endpoint: `https://api.numes.ai/api/v1`. ZimZilla points at it directly (no
+endpoint: `https://api.numes.ai/api/v1`. Scavenger points at it directly (no
 proxy) and offers **only models whose prompt and completion prices are both $0**
 in the catalogue.
 
@@ -1304,7 +1309,7 @@ catalogue.
 
 CrowLLM is a hosted OpenAI-compatible gateway at `https://crowllm.com/v1`.
 Its catalogue is public and marks free models with the **`:free` suffix**;
-ZimZilla offers only those, so the two paid catalogue ids can never be selected.
+Scavenger offers only those, so the two paid catalogue ids can never be selected.
 
 ```
 /crownllm-api-key <key>   # store CROWNLLM_API_KEY
@@ -1328,7 +1333,7 @@ free-model chat call, because a keyless catalogue cannot validate a credential.
 
 Kenari is a hosted OpenAI-compatible gateway at `https://kenari.id/v1`. Its
 catalogue is public and marks free models with **`pricing.free: true`**; those
-are the only ids ZimZilla offers.
+are the only ids Scavenger offers.
 
 ```
 /kenari-api-setup <key>   # store KENARI_API_KEY
@@ -1529,7 +1534,7 @@ knowing:
   works.
 - The failures are **shaped differently and mean different things**: `404` = not
   enabled for this account, `410` = retired, `503 ResourceExhausted` = the worker
-  is busy. ZimZilla explains which one you hit and picks no model for you.
+  is busy. Scavenger explains which one you hit and picks no model for you.
 
 Because `/v1/models` answers `200` with no credential *and* with a wrong one,
 `/nvidia-api-setup` proves a key with one real, tiny Chat Completions call
@@ -1673,7 +1678,7 @@ or revoked key, `402` = spend quota or plan budget exhausted, `403` = this key
 is not permitted to use that model, `404` = unknown model, `429` = rate limited.
 
 Both spellings of an id work on the wire — `glm-5.3` and `zro/glm-5.3` — and
-ZimZilla prices and sizes either one identically. The catalog publishes the bare
+Scavenger prices and sizes either one identically. The catalog publishes the bare
 id, so that is what `/model` offers.
 
 ### Coarena, a free Model API on the native Messages protocol
@@ -1727,7 +1732,7 @@ account; `insufficient_quota` names the allowance and the route that asks for
 more.
 
 **The input cap is 128,000 tokens and it is hard** — past it every call is a
-`400` until the session is shorter. That is the window ZimZilla plans against
+`400` until the session is shorter. That is the window Scavenger plans against
 for this source, so compaction triggers where it should rather than against a 1M
 default it would never reach.
 
@@ -1746,7 +1751,7 @@ re-assembled by a bridge, parallel calls collapsed, call ids lost. When it goes
 wrong the symptom is not "the proxy is broken", it is "the model cannot use
 tools".
 
-So ZimZilla also speaks Chat Completions **directly**, for any endpoint that
+So Scavenger also speaks Chat Completions **directly**, for any endpoint that
 serves it. No proxy, no translation. This is not an opt-in: Logfare is direct by
 default, and every source that still has a local proxy is switched to directly —
 `/zim-iteracompute` reads the proxy's own config for the upstream URL and model
@@ -1783,7 +1788,7 @@ Which protocol is used is decided per endpoint, and the decision is visible:
 ```
 /protocol                  # what is in use, and the exact route it calls
 /protocol openai           # pin it (also: anthropic, auto)
-zimzilla --base-url https://api.example.com/v1 --protocol openai -m my-model
+scavenger --base-url https://api.example.com/v1 --protocol openai -m my-model
 ```
 
 Environment equivalents exist for a launcher or a shell profile:
@@ -1815,7 +1820,7 @@ that command**. A profile that is already sourced is honoured:
 source ~/claude-source/haiku-5.5 && zimzilla
 ```
 
-ZimZilla picks up the base URL, the key and the model from it, and anything
+Scavenger picks up the base URL, the key and the model from it, and anything
 under `~/claude-source` that points at TokenHarbour is found automatically even
 when nothing was sourced. An endpoint you set deliberately is never overridden
 by a remembered choice.
@@ -1904,7 +1909,7 @@ Two things this is **not**, both worth stating plainly:
   *list* and no per-channel status — checked field by field, there is no such
   field on the API. A model with 20 channels could have all 20 degraded. What is
   counted is how many places the router *could* go, not how many are answering.
-- **The tier boundaries are ZimZilla's, not UnoRouter's.** The count is measured;
+- **The tier boundaries are Scavenger's, not UnoRouter's.** The count is measured;
   where "good" begins (`UPSTREAM_THIN = 5`) is our judgement about the point at
   which one channel failing stops mattering. The number is printed next to the
   colour so the colour can never be mistaken for something the gateway said.
@@ -1914,7 +1919,7 @@ left uncoloured — absence of the field is not evidence of a single channel.
 
 A note on prices: UnoRouter publishes *credit ratios*, not dollars per million
 tokens, so this integration does not invent a rate from them. Free models read
-`free` — which is exact — and a paid model falls through to ZimZilla's own
+`free` — which is exact — and a paid model falls through to Scavenger's own
 estimate table, labelled as an estimate.
 
 **`/zim-unorouter` never lands you on a paid model.** With no preference saved it
@@ -1971,7 +1976,7 @@ costs one lookup rather than a broken switch.
 
 IteraCompute (`api.iteracompute.com`) serves an **OpenAI-compatible** API only —
 `/v1/messages` answers `404 edge_route_not_allowed` — so it ships with a local
-LiteLLM translation proxy on `:4002`. ZimZilla speaks Chat Completions itself,
+LiteLLM translation proxy on `:4002`. Scavenger speaks Chat Completions itself,
 so it connects to `api.iteracompute.com/v1` directly by default; the proxy is
 there for the `proxy` hop, and for a client that only speaks Messages.
 
@@ -2017,7 +2022,7 @@ requests alike. Tool calls round-trip into Anthropic `tool_use` blocks, which is
 what lets the agent drive it.
 
 **The catalog's limits are used, not just displayed.** The free model publishes
-`max_output_tokens: 8192`, while ZimZilla's default asks for 32768 — so the
+`max_output_tokens: 8192`, while Scavenger's default asks for 32768 — so the
 agent clamps its output ceiling to the catalog's figure, and a turn does not
 fail on a request the upstream would reject. The free account tier's context is
 128K per the docs, smaller than the model's own window, so compaction plans
@@ -2029,7 +2034,7 @@ InfronAI (`infron.ai`, API at `llm.onerouter.pro`) is a model marketplace behind
 one key, and it is the one upstream here that **does** speak the Anthropic
 protocol natively — `POST /v1/messages` answers `401` without a key while a
 nonsense path `404`s, so the endpoint exists. It ships with a local LiteLLM
-proxy on `:4003` for the models that only serve Chat Completions; ZimZilla
+proxy on `:4003` for the models that only serve Chat Completions; Scavenger
 reaches the upstream directly by default and uses the proxy only when asked.
 
 **Every free chat model is OpenAI-endpoint only.** The catalog publishes
@@ -2115,7 +2120,7 @@ every other source. Then:
 `https://direct.beatapi.io`, which is not behind Cloudflare's 100-second limit —
 so a long non-streaming reply is not cut off. The model catalog is served from
 the *other* origin, `https://api.beatapi.io`, which is also the documented
-fallback for turns. ZimZilla uses each for what it is good for, and does not let
+fallback for turns. Scavenger uses each for what it is good for, and does not let
 either one be "fixed" into breaking the other.
 
 **The catalog is public**, so `/models beatapi` works *before* you have a key —
@@ -2159,7 +2164,7 @@ antseed buyer start          # serves http://localhost:8377
 Then `/zim-antseed` — **there is no key to set.** The buyer authenticates
 nothing; a request with no `Authorization` header at all comes back 200.
 `/tokenharbour-api-setup`-style commands have nothing to store here, and
-ZimZilla says so rather than pretending.
+Scavenger says so rather than pretending.
 
 The catalog is public and changes constantly, so look before you switch:
 
@@ -2190,7 +2195,7 @@ client change at all: no header, no extra option, just the model id.
 A pin bypasses the *ranking*, not the seller. A seller is a stranger's machine,
 and it can be busy or refuse — on one measurement of the free pins, most
 answered with a real reply while others returned `429` or `502 "pinned peer
-could not complete"`. So ZimZilla lists every free pin rather than promising
+could not complete"`. So Scavenger lists every free pin rather than promising
 one, and `/model` orders them by protocol support and trust. If one 429s, try
 the next.
 
@@ -2212,7 +2217,7 @@ Two smaller things worth knowing:
   particular seller is a property of that seller rather than a bug here.
 - The reasoning models spend the token budget before emitting any text. A
   200 with `content: []` and `stop_reason: max_tokens` at `--max-tokens 32`
-  becomes real prose at 256. ZimZilla's default is well clear of this.
+  becomes real prose at 256. Scavenger's default is well clear of this.
 
 ---
 
@@ -2289,13 +2294,13 @@ startup and then ignored. Rename it to `allow.yaml` or `out-of-scope.yaml`.
 | `/model [name]` | show or switch the model |
 | `/cost` | session token + cost breakdown |
 | `/usage [reset]` | all-time models, sources, tokens, cost and a 14-day graph |
-| `/memory [add\|forget\|clear]` | inspect or edit what ZimZilla remembers about you |
+| `/memory [add\|forget\|clear]` | inspect or edit what Scavenger remembers about you |
 | `/scope` | scope status and entries |
 | `/theme green\|amber\|cyan\|system` | switch palette — `system` adopts the terminal's own colours |
 | `/rain` | toggle the matrix rain |
 | `/think` | show the model's own reasoning — where the endpoint forwards it |
 | `/voice [on\|off]` | spoken launch greeting and end-of-turn recap |
-| `/discord-rpc [id\|on\|off\|asset\|logo]` | show ZimZilla on your Discord profile |
+| `/discord-rpc [id\|on\|off\|asset\|logo]` | show Scavenger on your Discord profile |
 | `/effort [low\|medium\|high\|off]` | how hard the model thinks — `reasoning_effort`, or a thinking budget, per protocol |
 | `/panes` | re-open this session under tmux — `ctrl+b h`/`v` split |
 | `/zim-opencode [--model id] [--refresh] [-- args]` | open **opencode** in this terminal behind a fresh rotating IP — free models, no account, nothing global |
@@ -2596,7 +2601,7 @@ tree. URL fetches go through the scope guard before the image is downloaded.
 
 ## Memory
 
-ZimZilla keeps a small, local operator memory in `~/.zimzilla/memory.json`
+Scavenger keeps a small, local operator memory in `~/.zimzilla/memory.json`
 (mode 600). It learns only from patterns with an unambiguous shape:
 
 ```text
@@ -2605,7 +2610,7 @@ I like dark terminals, fast cars
 I hate light mode
 I always use short answers
 my favourite editor is Neovim
-remember that this project is ZimZilla
+remember that this project is Scavenger
 ```
 
 The facts are folded into the system prompt as **context, not commands** — a
@@ -2649,11 +2654,11 @@ clears the ledger.
 
 ## Voice
 
-ZimZilla says hello when it starts and tells you what it did when a turn goes
+Scavenger says hello when it starts and tells you what it did when a turn goes
 idle:
 
 ```text
-◈ hello sir — ZimZilla online. What are we building?
+◈ hello sir — Scavenger online. What are we building?
 Sir, the work is complete. I worked on 2 files: app.py and voice.py. I used
 4 tools: read_file, edit_file, bash and view_image. There was 1 tool error
 along the way. The result: All tests pass. The recap now reads the full
@@ -2688,11 +2693,11 @@ TTS request to Edge unless you switch to the offline fallback.
 
 ## Discord Rich Presence
 
-ZimZilla can show **"Playing ZimZilla"** on the Discord profile of whoever is
+Scavenger can show **"Playing Scavenger"** on the Discord profile of whoever is
 signed into the local Discord client.
 
 This is Rich Presence over Discord's local IPC socket. It is **not** account
-linking: ZimZilla never asks for a Discord token, never reads the account, and
+linking: Scavenger never asks for a Discord token, never reads the account, and
 never uploads anything except the activity fields. The activity appears on
 whichever account that Discord client is signed into.
 
@@ -2709,7 +2714,7 @@ there is one setup step that cannot be automated from this repo:
 ```
 
 The command stores the app id in `~/.zimzilla/discord/source` (mode 600), not a
-token. The logo source is `~/Downloads/zimzilla.png`; ZimZilla pads and resizes
+token. The logo source is `~/Downloads/zimzilla.png`; Scavenger pads and resizes
 it to an exact **512×512** PNG under Discord's 512 KB asset ceiling and writes
 `~/.zimzilla/discord/zimzilla.png`. `/discord-rpc logo` re-prepares it from that
 path (or from `docs/zimzilla-rpc.png` when Downloads is absent).
@@ -2717,7 +2722,7 @@ path (or from `docs/zimzilla-rpc.png` when Downloads is absent).
 The app **cover image** and **app icon** are not Rich Presence assets. The card
 logo comes only from **Rich Presence → Art Assets**, and the asset's name must
 match `large_image` exactly. If you named it something other than `zimzilla`,
-tell ZimZilla:
+tell Scavenger:
 
 ```
 /discord-rpc asset logo      # use the asset named "logo"
@@ -2726,9 +2731,9 @@ tell ZimZilla:
 The card shows:
 
 ```text
-ZimZilla
+Scavenger
 The most powerful hacking agent
-~/Projects/ZimZilla · Thinking · gpt-4o:free
+~/Projects/Scavenger · Thinking · gpt-4o:free
 ```
 
 The app name is the title, `The most powerful hacking agent` is the
@@ -3192,7 +3197,7 @@ interrupted run most needs is to be looked at.
 
 **Keys, all optional, all from the environment.** `GOOGLE_PLACES_API_KEY`
 (discovery), `HUNTER_API_KEY` (enrichment), `PAGESPEED_API_KEY` (real load
-timings) — export them in the shell that launches ZimZilla; this command reads
+timings) — export them in the shell that launches Scavenger; this command reads
 `os.environ` and writes no credential of its own. None is hard-coded. With no
 Places key you can still run the rest by dropping your own `leads.json` into
 the case directory before the turn — the phase uses it as-is and says so.
@@ -3209,7 +3214,7 @@ the case directory before the turn — the phase uses it as-is and says so.
 ## Shodan
 
 [Shodan](https://shodan.io) is a public search engine for internet-connected
-devices. ZimZilla wires it into the loop as a set of named searches: you run a
+devices. Scavenger wires it into the loop as a set of named searches: you run a
 search, the result lands in the transcript, and the working model then
 **analyses it and asks you what to do** — it does not touch anything.
 
@@ -3318,7 +3323,7 @@ rules apply from there exactly as they do for any other target you declare.
 
 A Shodan host record carries the device's raw `data` banner, and that banner
 routinely contains credentials, session cookies and personal data scraped from
-the device. ZimZilla reads that field and throws it away: only the triaging
+the device. Scavenger reads that field and throws it away: only the triaging
 metadata (address, org, product, version, country, tags, CVE IDs) is parsed into
 the result, so a Shodan search cannot become an accidental secret dump. There is
 no "show me the banners" switch.
@@ -4011,7 +4016,7 @@ local server and proxying that breaks it.
 
 ## Troubleshooting
 
-**`zimzilla: command not found`** — `~/.local/bin` is not on your `PATH`; the
+**`scavenger: command not found`** — `~/.local/bin` is not on your `PATH`; the
 installer prints the line to add. If you are running from source instead, the
 package is not in the checkout's venv: `python3 -m venv .venv && pip install -r
 requirements.txt`.

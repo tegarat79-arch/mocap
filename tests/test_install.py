@@ -7,7 +7,7 @@ stand in for the upstream, runs install.sh against it with the dependency and
 credential steps switched off, and checks the install layout it produces — the
 checkout, the launcher shim, and the interpreter the launcher then chooses.
 
-What is being protected is the promise install.sh makes: `zimzilla` on PATH,
+What is being protected is the promise install.sh makes: `scavenger` on PATH,
 running the checkout's own venv, from any directory, with no activation. The
 parts that break silently are the two that decide *which* interpreter runs — the
 shim's ZIMZILLA_ROOT and the launcher's root derivation — so those are asserted
@@ -57,8 +57,9 @@ def base_env(home: Path) -> dict:
     env = dict(os.environ)
     env["HOME"] = str(home)
     env["XDG_DATA_HOME"] = str(home / ".local" / "share")
-    for var in ("VIRTUAL_ENV", "ZIMZILLA_ROOT", "ZIMZILLA_INSTALL_DIR",
-                "ZIMZILLA_BIN_DIR", "ZIMZILLA_SKIP_DEPS", "ZIMZILLA_SKIP_SETUP"):
+    for var in ("VIRTUAL_ENV", "SCAVENGER_REPO", "ZIMZILLA_REPO",
+                "ZIMZILLA_ROOT", "ZIMZILLA_INSTALL_DIR", "ZIMZILLA_BIN_DIR",
+                "ZIMZILLA_SKIP_DEPS", "ZIMZILLA_SKIP_SETUP"):
         env.pop(var, None)
     return env
 
@@ -133,12 +134,16 @@ def test_install_layout(td: Path) -> dict:
     check("install: exits 0", rc == 0, err.strip()[-400:])
     check("install: clones the checkout", (install_dir / ".git").is_dir(),
           str(install_dir))
-    check("install: lays the launcher on PATH",
-          (bin_dir / "zimzilla").is_file(), str(bin_dir / "zimzilla"))
-    check("install: the launcher is executable",
-          os.access(bin_dir / "zimzilla", os.X_OK))
+    check("install: lays the Scavenger launcher on PATH",
+          (bin_dir / "scavenger").is_file(), str(bin_dir / "scavenger"))
+    check("install: the Scavenger launcher is executable",
+          os.access(bin_dir / "scavenger", os.X_OK))
+    check("install: keeps the ZimZilla compatibility alias",
+          (bin_dir / "zimzilla").is_symlink()
+          and os.readlink(bin_dir / "zimzilla") == "scavenger",
+          str(bin_dir / "zimzilla"))
 
-    shim = (bin_dir / "zimzilla").read_text()
+    shim = (bin_dir / "scavenger").read_text()
     check("install: the shim pins ZIMZILLA_ROOT to the checkout",
           f'ZIMZILLA_ROOT="{install_dir}"' in shim
           or f"ZIMZILLA_ROOT={install_dir}" in shim, shim.strip())
