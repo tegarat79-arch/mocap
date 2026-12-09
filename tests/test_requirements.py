@@ -73,6 +73,16 @@ def main() -> int:
           "from markdown_it import" in md_mod,
           "no 'from markdown_it import' in ui/markdown.py")
 
+    # textual-image 0.13 and newer dropped Python 3.11. Keep the last compatible
+    # widget release on 3.11 while allowing the current release on 3.12+.
+    image_reqs = [r for r in reqs if dist_name(r) == "textual-image"]
+    check("requirements: pins a Python 3.11-compatible textual-image",
+          any(">=0.12,<0.13" in r and 'python_version < "3.12"' in r
+              for r in image_reqs), str(image_reqs))
+    check("requirements: uses current textual-image on Python 3.12+",
+          any(">=0.14.3" in r and 'python_version >= "3.12"' in r
+              for r in image_reqs), str(image_reqs))
+
     # Cross-check: the interpreter check setup.sh runs before it wires up a
     # proxy must test the HARNESS's deps, not the proxy's — `import litellm`
     # there would fail on every correctly-installed machine.
