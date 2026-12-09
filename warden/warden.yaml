@@ -1,0 +1,9 @@
+name: warden
+version: 1.0.0
+description: Scavenger EDR component
+entry_point: warden.py
+state_dir: ~/.local/share/zimzilla/warden
+logs_dir: ~/.local/share/zimzilla/warden/logs
+resume_enabled: true
+network_guard: true
+file_integrity: true

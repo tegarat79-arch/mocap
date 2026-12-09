@@ -24,130 +24,6 @@ keeps going until the job is done — while you watch it work.
 
 ---
 
-## See it
-
-<div align="center">
-
-### Cold start
-
-<img src="docs/screenshots/01-boot.png" alt="SCAVENGER boot screen — ASCII banner, system check, shell ready" width="880">
-
-*Banner reveal, a live system check, then the shell takes over.*
-
-### The shell
-
-<img src="docs/screenshots/02-shell.png" alt="the SCAVENGER shell — loop rail, transcript with a live tool card, telemetry rail, status bar" width="880">
-
-*A transcript that streams, a tool card that shows the call while it runs,
-and two rails that keep the loop and the cost in view. The left rail is the
-agent's state — think, call, observe, idle. The right rail is the bill:
-throughput, how full the context is, what it has cost, which files it touched.*
-
-The **⛶ button at the top right** hides both rails and gives their width to the
-harness; the transcript re-wraps immediately. Click it again (it becomes **⊡**)
-and the rails return at their previous widths. The image and Zim panes are left
-alone — they are content, not chrome.
-
-<table>
-<tr>
-<td width="50%">
-
-<img src="docs/screenshots/03-models.png" alt="switching models at runtime">
-
-**Swap engines mid-session.**<br>
-<sub>Prices in, prices out. No restart, no lost context.</sub>
-
-</td>
-<td width="50%">
-
-<img src="docs/screenshots/04-modes.png" alt="the mode list">
-
-**Change how much rope it gets.**<br>
-<sub>From read-only spectator to full send.</sub>
-
-</td>
-</tr>
-</table>
-
-
-### The workbench, in screens
-
-<table>
-<tr>
-<td width="50%">
-<img src="docs/screenshots/05-help.png" alt="the full command reference, grouped by task">
-<sub><b>Every command, grouped.</b> Sessions, models, upstreams, recon, media and the workbench.</sub>
-</td>
-<td width="50%">
-<img src="docs/screenshots/09-connect.png" alt="MCP bridge list and generated app connections">
-<sub><b>Connect what you already use.</b> MCP bridges, generated app adapters, live tools.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%">
-<img src="docs/screenshots/07-usage.png" alt="all-time usage ledger with model and source bar charts">
-<sub><b>Where the tokens went.</b> Favourite model, top source, totals and a 14-day graph.</sub>
-</td>
-<td width="50%">
-<img src="docs/screenshots/06-memory.png" alt="operator memory showing name, likes and preferences">
-<sub><b>It remembers you.</b> Name, likes and preferences, editable with <code>/memory</code>.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%">
-<img src="docs/screenshots/08-focus.png" alt="focus mode with both side rails hidden">
-<sub><b>Focus mode.</b> The ⛶ button hides both rails and gives the width to the harness.</sub>
-</td>
-<td width="50%">
-<img src="docs/screenshots/10-findings.png" alt="findings panel for a saved bug-hunt campaign">
-<sub><b>Findings on disk.</b> A saved bug hunt opens as a ranked, readable panel.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%">
-<img src="docs/screenshots/11-suite-history.png" alt="ZimSuite history with host, method, path, status and type columns">
-<sub><b>ZimSuite history.</b> Hunt endpoints seeded into a real proxy history, with host and live status.</sub>
-</td>
-<td width="50%">
-<img src="docs/screenshots/12-suite-repeater.png" alt="ZimSuite repeater with an editable raw request">
-<sub><b>Repeater.</b> Edit the raw request; the new response lands in history.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%">
-<img src="docs/screenshots/13-suite-intruder.png" alt="ZimSuite intruder with URL, payload list and request editor">
-<sub><b>Intruder.</b> A URL with <code>FUZZ</code>, a payload list, and a result table.</sub>
-</td>
-<td width="50%">
-<img src="docs/screenshots/14-suite-findings.png" alt="ZimSuite findings tab beside the mini agent">
-<sub><b>Findings beside the agent.</b> The hunt report and the live mini-harness share one screen.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%">
-<img src="docs/screenshots/16-suite-intercept.png" alt="ZimSuite intercept tab with forward and drop controls">
-<sub><b>Intercept.</b> Arm the queue, then forward or drop each parked request.</sub>
-</td>
-<td width="50%">
-<img src="docs/screenshots/17-suite-crawler.png" alt="ZimSuite crawler tab with a start URL">
-<sub><b>Crawler.</b> Follow same-host links and seed from the saved hunt's URLs.</sub>
-</td>
-</tr>
-</table>
-
-<img src="docs/screenshots/15-image-pane.png" alt="the resizable image pane showing a locally drawn SCAVENGER logo" width="880">
-
-*<b>Images without an image API.</b> The model writes SVG/HTML, Obscura renders it, and the image pane shows the result.*
-
-### The specialist surfaces
-
-<table>
-<tr>
-<td width="50%">
-<img src="docs/screenshots/18-mcp.png" alt="MCP servers, tools and connection status">
-<sub><b>MCP.</b> Connected servers, their tools, and what is live.</sub>
-</td>
-<td width="50%">
 <img src="docs/screenshots/19-sources.png" alt="upstream sources and their status">
 <sub><b>Upstreams.</b> Every source, its key state, route, and free-model rules.</sub>
 </td>
@@ -4089,3 +3965,42 @@ actually serving.
 <sub>Contributors: <a href="https://github.com/keshmiguelusa-pro">keshmiguelusa-pro</a>
 — <code>/deepai-api-setup</code> and <code>/obfuscate</code> crash fixes (PR #4)</sub>
 </div>
+## Warden EDR Integration
+
+Warden is the Endpoint Detection and Response (EDR) component bundled with Scavenger.
+It protects the Scavenger process, campaign artifacts, and sandbox environment.
+
+**Capabilities:**
+- Multi-domain prompt + conditions + progress timer (autonomous campaign)
+- Question/clarification before start (operator interaction)
+- Resume after internet/power interruption (state persistence in `/home/user/.local/share/zimzilla/warden/state.json`)
+- Post-autonomous discussion phase (operator collaboration)
+- Autonomous planning and workflow generation (CampaignKind.autonomous)
+- Modes: uncensored, blackhat, and standard (AGENTS.md doctrine)
+- EDR protection (process monitoring, file integrity, network guard)
+
+**Components:**
+- `/home/user/mocap/warden/warden.py` — EDR core (process monitoring, state persistence, resume)
+- `/home/user/mocap/warden/warden.yaml` — configuration (resume_enabled, network_guard, file_integrity)
+- `/home/user/mocap/warden/README.md` — documentation
+- Integrated into `/home/user/.local/bin/scavenger` launcher
+- State stored in `/home/user/.local/share/zimzilla/warden/state.json`
+- Logs stored in `/home/user/.local/share/zimzilla/warden/logs/`
+
+**Workflow:**
+1. Operator provides prompt + domains + conditions + progress target
+2. Warden asks clarifying questions (if needed)
+3. Autonomous campaign starts (timer active, progress shown)
+4. If internet/power interrupted → Warden resumes automatically on next launch
+5. Post-autonomous phase → Operator collaboration/discussion
+6. Planning and workflow generation handled by CampaignKind.autonomous
+7. EDR protection active throughout (process monitoring, file integrity, network guard)
+
+**Modes:**
+- Uncensored (full send, no restrictions)
+- Blackhat (offensive focus, no scope limits beyond allow.yaml)
+- Standard (AGENTS.md doctrine, scope-aware)
+
+---
+
+## Install
