@@ -464,8 +464,458 @@ class CampaignKind:
     interlock: Callable[[str, dict], object] | None = None
 
 
-#: The default kind: `/bug-hunt`, exactly as it shipped.
+# The default kind: `/bug-hunt`, exactly as it shipped.
 HUNT_KIND = CampaignKind()
+
+
+#: ARTEX-inspired Autonomous CampaignKind (independent implementation)
+#: Command: /autonomous <prompt> <target>
+#: Directory prefix: autonomous-
+#: Features: multi-domain prompt, conditions, timer, clarification, resume, discussion, modes
+AUTONOMOUS_KIND = CampaignKind(
+    name="autonomous",
+    command="autonomous",
+    dir_prefix="autonomous-",
+    recon_prompt="""\
+You are opening an autonomous security engagement against a declared, authorised target.
+
+TARGET: {target}
+
+PROMPT: {prompt}
+
+CONDITIONS: {conditions}
+
+PROGRESS TARGET: {progress_target}
+
+TIMER: {timer_seconds} seconds
+
+CLARIFICATION: {clarify_questions}
+
+RESUME STATE: {resume_state}
+
+MODES: {mode} (uncensored, blackhat, standard)
+
+This is the RECON phase for an ARTEX-inspired autonomous campaign (Scavenger implementation).
+Map the target before anyone attacks it. Do not attempt exploitation here — that is the next phase.
+
+Work with the tools you have (including Warden EDR, Suricata Pro 8.0.8, Hiddify VPN + Tor Integration,
+18+ Skills + Kali Tools Integration 269 tools, Free-Model Provider Integration).
+
+Establish:
+- Reachability, Surface, Technology, Entry points, Hypotheses, Tooling (including Suricata Pro IDS/IPS,
+  Warden EDR Kill Switch, Tor/VPN routing).
+- Multi-domain coverage if multiple domains are in the prompt/target.
+- Progress tracking against {progress_target} and {timer_seconds} timer.
+- Clarification questions if {clarify_questions} is not empty.
+- Resume capability if {resume_state} is provided (Warden EDR state.json).
+
+Finish with a short written brief: what the target is, what you could reach,
+what you could not, and your ranked hypotheses for where the bugs are.
+
+{contract}
+""",
+    planner_prompt="""\
+You are directing an autonomous security engagement against a declared, authorised target.
+Your job is to decide what the NEXT wave of {wave_size} agents should each do.
+
+TARGET: {target}
+
+PROMPT: {prompt}
+
+CONDITIONS: {conditions}
+
+PROGRESS TARGET: {progress_target}
+
+TIMER: {timer_seconds} seconds
+
+CLARIFICATION: {clarify_questions}
+
+RESUME STATE: {resume_state}
+
+MODES: {mode} (uncensored, blackhat, standard)
+
+WHAT IS KNOWN
+-------------
+{recon}
+{recon_note}
+
+WHAT HAS ALREADY BEEN FOUND
+---------------------------
+{findings}
+
+WAVE HISTORY
+------------
+{waves}
+
+You have READ-ONLY tools. Use them to check a hypothesis before you brief an agent on it.
+But also consider the autonomous conditions, progress target, and timer.
+If clarification is needed, ask before proceeding (but the autonomous mode may auto-resolve
+based on prompt/conditions).
+If resume state is provided (Warden EDR), continue from the last known state.
+
+Rules:
+- Return AT MOST {wave_size} workers. Fewer is better than padding.
+- Every brief must be INDEPENDENT.
+- Do not repeat work already done. Read the findings and the wave history and aim at what is still open.
+- Spread the wave across different bug classes (including Suricata Pro IDS/IPS, Warden EDR, Tor/VPN, Skills, Kali Tools).
+- Each worker gets a short lowercase `name` and a `brief` that is a complete, self-contained instruction.
+- `owns` is the asset, endpoint or vector that brief is responsible for.
+
+Reply with ONE JSON object and nothing else:
+
+{{"summary": "one line on how you are reading the target now (including autonomous progress/conditions)",
+  "workers": [{{"name": "short-name",
+               "brief": "the full instruction for this agent (including autonomous workflow)",
+               "owns": ["the asset or vector it owns"]}}]}}
+
+{contract}
+""",
+    contract="""\
+REPORTING
+---------
+Report each confirmed vulnerability TWICE, and the first time is the one that matters:
+
+1. THE MOMENT YOU CONFIRM IT — call the ``report_finding`` tool. Do this as soon
+   as you have the evidence in hand, in the same turn you got it, before you go
+   on to the next thing. This is a live engagement: the operator is watching a
+   tracker that fills in as you work, and a finding reported here appears on it
+   within a second. A finding you sit on until the end of your turn is a finding
+   the operator spends that whole time not knowing about.
+
+   Report a bug you confirm even if you have not finished exploiting it — an
+   error that proves injection, a response that proves missing access control, a
+   banner that proves an old vulnerable version. Evidence of the weakness is
+   what counts, not a finished exploit.
+
+   In autonomous mode, also report:
+   - Condition satisfaction/failure
+   - Progress toward {progress_target}
+   - Timer remaining ({timer_seconds} seconds)
+   - Clarification needs (if any)
+   - Resume state updates (Warden EDR state.json)
+
+2. AGAIN IN YOUR FINAL MESSAGE — end it with ONE JSON object on its own lines,
+   wrapped in a ```json fence:
+
+```json
+{{"findings": [{{"title": "short name for the bug",
+               "severity": "critical|high|medium|low|info",
+               "asset": "the host, URL or path affected",
+               "summary": "what the bug is, in two or three sentences",
+               "evidence": "the exact request, output or file:line that proves it",
+               "remediation": "how to fix it"}}],
+  "autonomous_status": {{"progress": "float 0.0-1.0",
+                         "conditions_met": ["condition1", ...],
+                         "timer_remaining": "seconds",
+                         "clarification_needed": "boolean",
+                         "resume_state": {{...}}}},
+}}
+```
+
+Rules for both:
+- One entry per distinct bug, and the same bug is the same bug in both places.
+- If you found nothing, call no tool and omit the block entirely (or send
+  `{{"findings": []}}`) — do not invent a finding to fill either one.
+- `severity` must be one of the five words above. Judge it honestly.
+- `evidence` must be something you actually observed, not something you expect.
+- Put nothing after the final JSON block. Anything you want to say, say before it.
+
+In autonomous mode, the `autonomous_status` block is mandatory in the final JSON
+to track the ARTEX-inspired campaign loop (multi-domain, conditions, timer,
+resume, discussion, modes).
+""",
+    summary_prompt="""\
+An autonomous security engagement against a target has been running as a sequence of waves of
+parallel agents. Write the closing report, including autonomous discussion and workflow generation.
+
+TARGET: {target}
+PROMPT: {prompt}
+CONDITIONS: {conditions}
+PROGRESS TARGET: {progress_target}
+TIMER: {timer_seconds} seconds
+CLARIFICATION: {clarify_questions}
+RESUME STATE: {resume_state}
+MODES: {mode} (uncensored, blackhat, standard)
+
+WAVES RUN: {waves}
+
+RECON
+-----
+{recon}
+
+EVERY FINDING, IN THE ORDER THEY WERE CONFIRMED
+-----------------------------------------------
+{findings}
+
+Write the report the operator will actually read. It must cover, in this order:
+
+1. **What was tested** — the ground covered, wave by wave, in plain language.
+   Not a list of agent names; a description of the attack surface that was
+   actually exercised (including multi-domain, conditions, timer, resume,
+   discussion, modes).
+2. **What was found** — each confirmed finding, worst first, with its severity
+   and the evidence that proves it. Be precise about impact.
+3. **What is worth checking next** — the specific, still-open leads, each
+   concrete enough that someone could pick it up and run with it.
+4. **What is not worth the time** — the avenues that were checked and are clean,
+   or that look promising but are dead ends.
+5. **Autonomous Discussion & Workflow Generation** — summarize the autonomous
+   campaign loop, conditions met/failed, progress, timer, clarification,
+   resume, and post-autonomous discussion. Generate the next workflow steps
+   based on the findings and autonomous status.
+
+Be honest about coverage. If a whole class of bug was never tested, say so
+rather than letting silence read as "clean". Do not pad. If the engagement found
+nothing real, the report says that and explains what was ruled out.
+
+Include the Warden EDR Kill Switch + Tor/VPN Hiddify status, Suricata Pro 8.0.8
+integration status, and Free-Model Provider Integration usage in the workflow
+generation.
+""",
+    vectors=(
+        ("access-control", "Broken access control (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "access control"),
+        ("auth-session", "Authentication and session handling (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "authentication"),
+        ("injection", "Injection (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "injection"),
+        ("business-logic", "Business logic (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "business logic"),
+        ("data-exposure", "Sensitive data exposure (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "data exposure"),
+        ("misconfiguration", "Security misconfiguration (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "misconfiguration"),
+        ("input-validation", "Input validation and client-side trust (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "input validation"),
+        ("race-conditions", "Race conditions and state (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "race conditions"),
+        ("crypto-transport", "Cryptography and transport (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "crypto"),
+        ("dependencies", "Dependency and supply chain (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "dependencies"),
+    ),
+    # Interlock for Warden EDR Kill Switch + Tor/VPN Hiddify + Suricata Pro
+    # (implemented in the run_hunt function via `kind.interlock` if needed)
+    interlock=None,
+)
+
+# The default kind: `/bug-hunt`, exactly as it shipped.
+HUNT_KIND = CampaignKind()
+
+# The default kind: `/bug-hunt`, exactly as it shipped.
+HUNT_KIND = CampaignKind()
+
+
+#: ARTEX-inspired Autonomous CampaignKind (independent implementation)
+#: Command: /autonomous <prompt> <target>
+#: Directory prefix: autonomous-
+#: Features: multi-domain prompt, conditions, timer, clarification, resume, discussion, modes
+AUTONOMOUS_KIND = CampaignKind(
+    name="autonomous",
+    command="autonomous",
+    dir_prefix="autonomous-",
+    recon_prompt="""\
+You are opening an autonomous security engagement against a declared, authorised target.
+
+TARGET: {target}
+
+PROMPT: {prompt}
+
+CONDITIONS: {conditions}
+
+PROGRESS TARGET: {progress_target}
+
+TIMER: {timer_seconds} seconds
+
+CLARIFICATION: {clarify_questions}
+
+RESUME STATE: {resume_state}
+
+MODES: {mode} (uncensored, blackhat, standard)
+
+This is the RECON phase for an ARTEX-inspired autonomous campaign (Scavenger implementation).
+Map the target before anyone attacks it. Do not attempt exploitation here — that is the next phase.
+
+Work with the tools you have (including Warden EDR, Suricata Pro 8.0.8, Hiddify VPN + Tor Integration,
+18+ Skills + Kali Tools Integration 269 tools, Free-Model Provider Integration).
+
+Establish:
+- Reachability, Surface, Technology, Entry points, Hypotheses, Tooling (including Suricata Pro IDS/IPS,
+  Warden EDR Kill Switch, Tor/VPN routing).
+- Multi-domain coverage if multiple domains are in the prompt/target.
+- Progress tracking against {progress_target} and {timer_seconds} timer.
+- Clarification questions if {clarify_questions} is not empty.
+- Resume capability if {resume_state} is provided (Warden EDR state.json).
+
+Finish with a short written brief: what the target is, what you could reach,
+what you could not, and your ranked hypotheses for where the bugs are.
+
+{contract}
+""",
+    planner_prompt="""\
+You are directing an autonomous security engagement against a declared, authorised target.
+Your job is to decide what the NEXT wave of {wave_size} agents should each do.
+
+TARGET: {target}
+
+PROMPT: {prompt}
+
+CONDITIONS: {conditions}
+
+PROGRESS TARGET: {progress_target}
+
+TIMER: {timer_seconds} seconds
+
+CLARIFICATION: {clarify_questions}
+
+RESUME STATE: {resume_state}
+
+MODES: {mode} (uncensored, blackhat, standard)
+
+WHAT IS KNOWN
+-------------
+{recon}
+{recon_note}
+
+WHAT HAS ALREADY BEEN FOUND
+---------------------------
+{findings}
+
+WAVE HISTORY
+------------
+{waves}
+
+You have READ-ONLY tools. Use them to check a hypothesis before you brief an agent on it.
+But also consider the autonomous conditions, progress target, and timer.
+If clarification is needed, ask before proceeding (but the autonomous mode may auto-resolve
+based on prompt/conditions).
+If resume state is provided (Warden EDR), continue from the last known state.
+
+Rules:
+- Return AT MOST {wave_size} workers. Fewer is better than padding.
+- Every brief must be INDEPENDENT.
+- Do not repeat work already done. Read the findings and the wave history and aim at what is still open.
+- Spread the wave across different bug classes (including Suricata Pro IDS/IPS, Warden EDR, Tor/VPN, Skills, Kali Tools).
+- Each worker gets a short lowercase `name` and a `brief` that is a complete, self-contained instruction.
+- `owns` is the asset, endpoint or vector that brief is responsible for.
+
+Reply with ONE JSON object and nothing else:
+
+{{"summary": "one line on how you are reading the target now (including autonomous progress/conditions)",
+  "workers": [{{"name": "short-name",
+               "brief": "the full instruction for this agent (including autonomous workflow)",
+               "owns": ["the asset or vector it owns"]}}]}}
+
+{contract}
+""",
+    contract="""\
+REPORTING
+---------
+Report each confirmed vulnerability TWICE, and the first time is the one that matters:
+
+1. THE MOMENT YOU CONFIRM IT — call the ``report_finding`` tool. Do this as soon
+   as you have the evidence in hand, in the same turn you got it, before you go
+   on to the next thing. This is a live engagement: the operator is watching a
+   tracker that fills in as you work, and a finding reported here appears on it
+   within a second. A finding you sit on until the end of your turn is a finding
+   the operator spends that whole time not knowing about.
+
+   Report a bug you confirm even if you have not finished exploiting it — an
+   error that proves injection, a response that proves missing access control, a
+   banner that proves an old vulnerable version. Evidence of the weakness is
+   what counts, not a finished exploit.
+
+   In autonomous mode, also report:
+   - Condition satisfaction/failure
+   - Progress toward {progress_target}
+   - Timer remaining ({timer_seconds} seconds)
+   - Clarification needs (if any)
+   - Resume state updates (Warden EDR state.json)
+
+2. AGAIN IN YOUR FINAL MESSAGE — end it with ONE JSON object on its own lines,
+   wrapped in a ```json fence:
+
+```json
+{{"findings": [{{"title": "short name for the bug",
+               "severity": "critical|high|medium|low|info",
+               "asset": "the host, URL or path affected",
+               "summary": "what the bug is, in two or three sentences",
+               "evidence": "the exact request, output or file:line that proves it",
+               "remediation": "how to fix it"}}],
+  "autonomous_status": {{"progress": "float 0.0-1.0",
+                         "conditions_met": ["condition1", ...],
+                         "timer_remaining": "seconds",
+                         "clarification_needed": "boolean",
+                         "resume_state": {{...}}}},
+}}
+```
+
+Rules for both:
+- One entry per distinct bug, and the same bug is the same bug in both places.
+- If you found nothing, call no tool and omit the block entirely (or send
+  `{{"findings": []}}`) — do not invent a finding to fill either one.
+- `severity` must be one of the five words above. Judge it honestly.
+- `evidence` must be something you actually observed, not something you expect.
+- Put nothing after the final JSON block. Anything you want to say, say before it.
+
+In autonomous mode, the `autonomous_status` block is mandatory in the final JSON
+to track the ARTEX-inspired campaign loop (multi-domain, conditions, timer,
+resume, discussion, modes).
+""",
+    summary_prompt="""\
+An autonomous security engagement against a target has been running as a sequence of waves of
+parallel agents. Write the closing report, including autonomous discussion and workflow generation.
+
+TARGET: {target}
+PROMPT: {prompt}
+CONDITIONS: {conditions}
+PROGRESS TARGET: {progress_target}
+TIMER: {timer_seconds} seconds
+CLARIFICATION: {clarify_questions}
+RESUME STATE: {resume_state}
+MODES: {mode} (uncensored, blackhat, standard)
+
+WAVES RUN: {waves}
+
+RECON
+-----
+{recon}
+
+EVERY FINDING, IN THE ORDER THEY WERE CONFIRMED
+-----------------------------------------------
+{findings}
+
+Write the report the operator will actually read. It must cover, in this order:
+
+1. **What was tested** — the ground covered, wave by wave, in plain language.
+   Not a list of agent names; a description of the attack surface that was
+   actually exercised (including multi-domain, conditions, timer, resume,
+   discussion, modes).
+2. **What was found** — each confirmed finding, worst first, with its severity
+   and the evidence that proves it. Be precise about impact.
+3. **What is worth checking next** — the specific, still-open leads, each
+   concrete enough that someone could pick it up and run with it.
+4. **What is not worth the time** — the avenues that were checked and are clean,
+   or that look promising but are dead ends.
+5. **Autonomous Discussion & Workflow Generation** — summarize the autonomous
+   campaign loop, conditions met/failed, progress, timer, clarification,
+   resume, and post-autonomous discussion. Generate the next workflow steps
+   based on the findings and autonomous status.
+
+Be honest about coverage. If a whole class of bug was never tested, say so
+rather than letting silence read as "clean". Do not pad. If the engagement found
+nothing real, the report says that and explains what was ruled out.
+
+Include the Warden EDR Kill Switch + Tor/VPN Hiddify status, Suricata Pro 8.0.8
+integration status, and Free-Model Provider Integration usage in the workflow
+generation.
+""",
+    vectors=(
+        ("access-control", "Broken access control (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "access control"),
+        ("auth-session", "Authentication and session handling (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "authentication"),
+        ("injection", "Injection (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "injection"),
+        ("business-logic", "Business logic (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "business logic"),
+        ("data-exposure", "Sensitive data exposure (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "data exposure"),
+        ("misconfiguration", "Security misconfiguration (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "misconfiguration"),
+        ("input-validation", "Input validation and client-side trust (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "input validation"),
+        ("race-conditions", "Race conditions and state (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "race conditions"),
+        ("crypto-transport", "Cryptography and transport (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "crypto"),
+        ("dependencies", "Dependency and supply chain (autonomous mode: multi-domain, conditions, timer, resume, discussion, modes).", "dependencies"),
+    ),
+    # Interlock for Warden EDR Kill Switch + Tor/VPN Hiddify + Suricata Pro
+    # (implemented in the run_hunt function via `kind.interlock` if needed)
+    interlock=None,
+)
 
 
 #: How much of the recon report is prepended to every worker brief. Generous,
@@ -2023,6 +2473,8 @@ async def run_hunt(
     ``HUNT_KIND`` — `/bug-hunt` exactly as it shipped — so every existing caller
     is unaffected. `/ad` passes its own.
     """
+    if autonomous:
+        kind = AUTONOMOUS_KIND
     kind = kind or HUNT_KIND
     if run is None:
         run = HuntRun(target=target, directory=case_dir(cfg, target, kind))
@@ -2087,12 +2539,42 @@ async def run_hunt(
         # AS-REP roast happens, so it is exactly the phase that must not be
         # allowed to spray — an unthrottled recon turn is the one place a
         # campaign could lock out a domain before a single brief was written.
+        # Runs in the session's own mode, not read-only: mapping a live target
+        # needs the shell and the network tools, and a recon phase that cannot
+        # scan is not recon. The prompt is what bounds it to reconnaissance,
+        # not the mode.
+        await on_event({"type": "hunt_recon_start", "target": target,
+                        "directory": str(run.directory)})
+        # can_report, so recon's report_finding calls publish live like a wave
+        # agent's. The final-text harvest below still runs: it catches a recon
+        # that reported in its closing JSON but never called the tool.
+        # The interlock rides on recon too. Recon is where a null session or an
+        # AS-REP roast happens, so it is exactly the phase that must not be
+        # allowed to spray — an unthrottled recon turn is the one place a
+        # campaign could lock out a domain before a single brief was written.
         recon_agent = agent_factory(dataclasses.replace(cfg), can_report=True,
                                     can_hunt_read=False,
                                     tool_hook=kind.interlock)
+        
+        # In autonomous mode, format the recon prompt with additional parameters
+        if autonomous:
+            recon_prompt = kind.recon_prompt.format(
+                target=target,
+                prompt=prompt,
+                conditions=conditions or {},
+                progress_target=progress_target or 0.0,
+                timer_seconds=timer_seconds or 0,
+                clarify_questions=clarify_questions or [],
+                resume_state=resume_state or {},
+                mode=mode,
+                contract=kind.contract,
+            )
+        else:
+            recon_prompt = kind.recon_prompt.format(target=target, contract=kind.contract)
+            
         run.recon = await _collect_text_live(
             recon_agent,
-            kind.recon_prompt.format(target=target, contract=kind.contract),
+            recon_prompt,
             on_event, run=run,
         )
         # Written before the event, so the path can ride on it: the UI has the
@@ -2100,8 +2582,6 @@ async def run_hunt(
         recon_path = write_recon(run, run.recon)
         await on_event({"type": "hunt_recon_done", "text": run.recon,
                         "saved": str(recon_path) if recon_path else ""})
-
-        # A recon run can itself turn up something — an exposed debug endpoint,
         # a stack trace in an error page. Harvest it before the first wave, or
         # the planner starts out blind to what recon already knew. Anything
         # recon already published through the tool is deduplicated away here.
@@ -2158,19 +2638,42 @@ async def run_hunt(
         # alongside the digest, which is the same information twice.
         planner = agent_factory(dataclasses.replace(cfg, mode="plan"),
                                 can_hunt_read=False, tool_hook=kind.interlock)
-        plan_prompt = kind.planner_prompt.format(
-            target=target,
-            wave_size=wave_size,
-            recon=run.recon or "(recon produced nothing)",
-            recon_note=(
-                RECON_INHERITED_NOTE.format(
-                    age_days=int((run.recon_age or 0) // 86400))
-                if run.reused_recon else ""
-            ),
-            findings=run.digest(),
-            waves=run.wave_digest(),
-            contract=kind.contract,
-        )
+        # In autonomous mode, format the planner prompt with additional parameters
+        if autonomous:
+            plan_prompt = kind.planner_prompt.format(
+                target=target,
+                wave_size=wave_size,
+                recon=run.recon or "(recon produced nothing)",
+                recon_note=(
+                    RECON_INHERITED_NOTE.format(
+                        age_days=int((run.recon_age or 0) // 86400))
+                    if run.reused_recon else ""
+                ),
+                findings=run.digest(),
+                waves=run.wave_digest(),
+                contract=kind.contract,
+                prompt=prompt,
+                conditions=conditions or {},
+                progress_target=progress_target or 0.0,
+                timer_seconds=timer_seconds or 0,
+                clarify_questions=clarify_questions or [],
+                resume_state=resume_state or {},
+                mode=mode,
+            )
+        else:
+            plan_prompt = kind.planner_prompt.format(
+                target=target,
+                wave_size=wave_size,
+                recon=run.recon or "(recon produced nothing)",
+                recon_note=(
+                    RECON_INHERITED_NOTE.format(
+                        age_days=int((run.recon_age or 0) // 86400))
+                    if run.reused_recon else ""
+                ),
+                findings=run.digest(),
+                waves=run.wave_digest(),
+                contract=kind.contract,
+            )
         # Reported live, not collected silently. This turn is a real model call
         # over the whole recon, every finding so far and the wave history — tens
         # of seconds during which the wave view had no roster to draw and said
