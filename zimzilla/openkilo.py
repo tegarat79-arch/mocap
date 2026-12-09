@@ -278,10 +278,14 @@ def fetch_models(token: str = ANONYMOUS_TOKEN, *, timeout: float = 20.0,
             payload = json.loads(response.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as exc:
         if exc.code in (401, 403):
-            return None, "Kilo credential rejected (401/403)"
+            return None, "Kilo credential rejected (401/403) — check token or quota"
         return None, f"HTTP {exc.code} from {HOST}"
     except (urllib.error.URLError, OSError, ValueError) as exc:
-        return None, f"could not reach {HOST}: {exc}"
+        # Handle TLS/SSL EOF and connection errors gracefully
+        err_msg = str(exc)
+        if "EOF" in err_msg or "closed" in err_msg.lower():
+            return None, "Kilo gateway connection closed (EOF) — check network/proxy/Tor routing"
+        return None, f"could not reach {HOST}: {err_msg}"
 
     models = _parse_models(payload if isinstance(payload, dict) else {})
     _CACHE[token] = (models, time.monotonic())
